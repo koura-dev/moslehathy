@@ -86,215 +86,6 @@
     applyTheme(saved || (prefersDark ? 'dark' : 'light'));
   }
 
-  /* ----------------------------------------------------------------- api */
-  /* كل طلب للباك اند بيمر من هنا. مفيش أي مفتاح قاعدة بيانات في الواجهة. */
-  function api(path, opts) {
-    var base = (CFG.apiBase || '').replace(/\/$/, '');
-    if (!base) return Promise.reject({ offline: true });
-    opts = opts || {};
-    var headers = { 'Content-Type': 'application/json' };
-    var s = session();
-    if (s && s.token) headers.Authorization = 'Bearer ' + s.token;
-    return fetch(base + path, {
-      method: opts.method || 'GET',
-      headers: headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-      credentials: 'omit'
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (data) {
-        if (!r.ok) throw (data && data.message) || 'حصل خطأ في الاتصال بالسيرفر (' + r.status + ')';
-        return data;
-      });
-    });
-  }
-  function online() { return !!(CFG.apiBase || '').trim(); }
-
-  /* --------------------------------------------------------------- store */
-  /* مخزن محلي للمعاينة — بيتبدل بـ Supabase بمجرد ما config.js يتظبط */
-  var DB_KEY = 'moslehathy.db.v1';
-  function db() {
-    try { return JSON.parse(localStorage.getItem(DB_KEY)) || { users: [], orders: [] }; }
-    catch (e) { return { users: [], orders: [] }; }
-  }
-  function saveDb(d) { try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch (e) {} }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-
-  function hash(text) {
-    if (window.crypto && window.crypto.subtle) {
-      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('mos|' + text))
-        .then(function (buf) {
-          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-            return ('0' + b.toString(16)).slice(-2);
-          }).join('');
-        }).catch(function () { return fallbackHash(text); });
-    }
-    return Promise.resolve(fallbackHash(text));
-  }
-  function fallbackHash(text) {
-    var h = 5381, s = 'mos|' + text;
-    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-    return 'f' + h.toString(16);
-  }
-
-  /* session: التوكن بس بيتخزن في المتصفح */
-  function session() {
-    try { return JSON.parse(localStorage.getItem(CFG.storageKey || 'moslehathy.session')) || null; }
-    catch (e) { return null; }
-  }
-  function setSession(s) {
-    try {
-      if (s) localStorage.setItem(CFG.storageKey || 'moslehathy.session', JSON.stringify(s));
-      else localStorage.removeItem(CFG.storageKey || 'moslehathy.session');
-    } catch (e) {}
-  }
-  function currentUser() {
-    var s = session();
-    if (!s) return null;
-    var d = db();
-    for (var i = 0; i < d.users.length; i++) if (d.users[i].id === s.userId) return d.users[i];
-    return null;
-  }
-
-  /* ---------------------------------------------------------------- data */
-  var CRAFTS = [
-    { slug: 'plumb', name: 'سباكة', icon: 'plumb', from: 150, desc: 'تسليك مواسير، تركيب سخان، إصلاح تسريبات' },
-    { slug: 'elec', name: 'كهرباء', icon: 'elec', from: 120, desc: 'أعطال، لوحات، تركيب إضاءة ومفاتيح' },
-    { slug: 'ac', name: 'تكييف وتبريد', icon: 'ac', from: 250, desc: 'تركيب، صيانة، تنظيف وحدات' },
-    { slug: 'carp', name: 'نجارة', icon: 'carp', from: 200, desc: 'أبواب، مطابخ، إصلاحات خشب' },
-    { slug: 'paint', name: 'نقاشة ودهانات', icon: 'paint', from: 180, desc: 'دهان حوائط، معجون، ورق حائط' },
-    { slug: 'alu', name: 'ألومنيوم', icon: 'alu', from: 220, desc: 'شبابيك، بلكونات، سلك وقطاعات' },
-    { slug: 'plaster', name: 'محارة وترميم', icon: 'plaster', from: 260, desc: 'محارة، سيراميك، ترميم حوائط' },
-    { slug: 'clean', name: 'تنظيف', icon: 'clean', from: 140, desc: 'شقق، سجاد، خزانات ومجالس' }
-  ];
-  var PROS = [
-    { id: 'p1', name: 'محمود عبد الرحمن', craft: 'plumb', city: 'القاهرة', area: 'مدينة نصر', rate: 4.9, jobs: 312, years: 12, from: 150, tags: ['تسليكات', 'سخانات', 'تسريب مياه'], about: 'سباك محترف بخبرة ١٢ سنة في الشقق والعمارات، شغل نضيف والتزام بالمواعيد.', color: 'c2' },
-    { id: 'p2', name: 'أحمد السيد', craft: 'elec', city: 'الجيزة', area: 'الدقي', rate: 4.8, jobs: 268, years: 9, from: 130, tags: ['لوحات', 'إضاءة', 'أعطال'], about: 'كهربائي متخصص في أعطال اللوحات وتركيب الإضاءة الحديثة، بيفحص قبل ما يشتغل.', color: 'c1' },
-    { id: 'p3', name: 'كريم فتحي', craft: 'ac', city: 'القاهرة', area: 'المعادي', rate: 4.9, jobs: 401, years: 11, from: 250, tags: ['تكييف سبليت', 'صيانة', 'فريون'], about: 'فني تكييف معتمد، بيعمل صيانة دورية وتنظيف كامل للوحدات مع ضمان على الشغل.', color: 'c3' },
-    { id: 'p4', name: 'مصطفى كامل', craft: 'carp', city: 'القاهرة', area: 'شبرا', rate: 4.7, jobs: 189, years: 15, from: 200, tags: ['أبواب', 'مطابخ', 'إصلاح'], about: 'نجار موبيليا وأبواب، بيصلح ويعدّل على المقاس وبيشتغل في مكانه.', color: 'c4' },
-    { id: 'p5', name: 'حسن الشريف', craft: 'paint', city: 'الجيزة', area: 'فيصل', rate: 4.8, jobs: 226, years: 10, from: 180, tags: ['دهانات بلاستيك', 'معجون', 'ديكور'], about: 'نقاش بيده تفاصيل ديكور ودهانات حوائط، وبيغطي الأثاث قبل الشغل.', color: 'c2' },
-    { id: 'p6', name: 'إبراهيم عادل', craft: 'alu', city: 'القاهرة', area: 'حلوان', rate: 4.6, jobs: 154, years: 8, from: 220, tags: ['شبابيك', 'بلكونات', 'سلك'], about: 'ألومنيوم وشبك بلكونات، مقاسات دقيقة وتركيب سريع.', color: 'c1' },
-    { id: 'p7', name: 'سعيد أبو زيد', craft: 'plaster', city: 'القليوبية', area: 'بنها', rate: 4.7, jobs: 132, years: 14, from: 260, tags: ['محارة', 'سيراميك', 'ترميم'], about: 'محارة وترميم حوائط، بيشتغل باليومية أو بالمقطوعة حسب الشغل.', color: 'c3' },
-    { id: 'p8', name: 'نادية سالم', craft: 'clean', city: 'القاهرة', area: 'التجمع الخامس', rate: 5.0, jobs: 98, years: 6, from: 140, tags: ['تنظيف شقق', 'سجاد', 'خزانات'], about: 'فريق تنظيف متكامل للشقق والسجاد والخزانات، بمواد آمنة على الأطفال.', color: 'c4' },
-    { id: 'p9', name: 'طارق منصور', craft: 'plumb', city: 'الإسكندرية', area: 'سيدي جابر', rate: 4.8, jobs: 204, years: 13, from: 160, tags: ['سخانات', 'مواسير', 'صرف'], about: 'سباك في الإسكندرية، متخصص في تسليك الصرف وتركيب السخانات.', color: 'c2' }
-  ];
-  function craftOf(slug) {
-    for (var i = 0; i < CRAFTS.length; i++) if (CRAFTS[i].slug === slug) return CRAFTS[i];
-    return null;
-  }
-  function proById(id) {
-    for (var i = 0; i < PROS.length; i++) if (PROS[i].id === id) return PROS[i];
-    return null;
-  }
-  function initials(name) {
-    return String(name || '؟').trim().charAt(0) || '؟';
-  }
-  function arNum(n) {
-    var s = String(n);
-    return s.replace(/\./g, '\u066B').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
-  }
-
-  /* ---------------------------------------------------------------- auth */
-  function requireAuth(next) {
-    if (currentUser()) return true;
-    go('login.html?next=' + encodeURIComponent(next || location.pathname.split('/').pop() + location.search));
-    return false;
-  }
-  function signUp(data) {
-    if (online()) {
-      return api('/auth/signup', { method: 'POST', body: data }).then(function (res) {
-        setSession({ userId: res.user.id, token: res.token });
-        var d0 = db(); d0.users.push(res.user); saveDb(d0);
-        return res.user;
-      });
-    }
-    var d = db();
-    var email = data.email.trim().toLowerCase();
-    for (var i = 0; i < d.users.length; i++) {
-      if (d.users[i].email === email) return Promise.reject('الإيميل ده مسجل قبل كده. جرّب تسجيل الدخول.');
-      if (d.users[i].phone === data.phone) return Promise.reject('رقم الموبايل ده مسجل قبل كده.');
-    }
-    return hash(data.password).then(function (h) {
-      var user = {
-        id: uid(), name: data.name.trim(), email: email, phone: data.phone,
-        city: data.city, pass: h, createdAt: new Date().toISOString()
-      };
-      d.users.push(user); saveDb(d);
-      setSession({ userId: user.id, token: uid() + uid() });
-      return user;
-    });
-  }
-  function signIn(login, password) {
-    if (online()) {
-      return api('/auth/login', { method: 'POST', body: { login: login, password: password } })
-        .then(function (res) {
-          setSession({ userId: res.user.id, token: res.token });
-          var d0 = db();
-          if (!d0.users.some(function (u) { return u.id === res.user.id; })) d0.users.push(res.user);
-          saveDb(d0);
-          return res.user;
-        });
-    }
-    var d = db(), key = String(login).trim().toLowerCase();
-    var found = null;
-    for (var i = 0; i < d.users.length; i++) {
-      if (d.users[i].email === key || d.users[i].phone === key) { found = d.users[i]; break; }
-    }
-    if (!found) return Promise.reject('مفيش حساب بالإيميل أو الرقم ده. تقدر تعمل حساب جديد.');
-    return hash(password).then(function (h) {
-      if (h !== found.pass) throw 'كلمة السر غلط. جرّب تاني.';
-      setSession({ userId: found.id, token: uid() + uid() });
-      return found;
-    });
-  }
-  function signOut() { setSession(null); go('index.html'); }
-  function saveProfile(patch) {
-    var u = currentUser();
-    if (!u) return Promise.reject('لازم تسجل دخول الأول.');
-    var d = db();
-    for (var i = 0; i < d.users.length; i++) {
-      if (d.users[i].id === u.id) {
-        d.users[i].name = patch.name != null ? patch.name : d.users[i].name;
-        d.users[i].phone = patch.phone != null ? patch.phone : d.users[i].phone;
-        d.users[i].city = patch.city != null ? patch.city : d.users[i].city;
-        d.users[i].address = patch.address != null ? patch.address : d.users[i].address;
-      }
-    }
-    saveDb(d);
-    return Promise.resolve(currentUser());
-  }
-
-  /* --------------------------------------------------------------- orders */
-  function createOrder(o) {
-    if (online()) {
-      return api('/orders', { method: 'POST', body: o }).then(function (res) { return res.order || res; });
-    }
-    var u = currentUser();
-    if (!u) return Promise.reject('لازم تسجل دخول الأول.');
-    var d = db();
-    var order = {
-      id: 'MO-' + Math.floor(100000 + Math.random() * 899999),
-      userId: u.id, craft: o.craft, proId: o.proId || '', proName: o.proName || '',
-      date: o.date, slot: o.slot, address: o.address, notes: o.notes || '',
-      price: o.price, status: 'قيد المراجعة', createdAt: new Date().toISOString()
-    };
-    d.orders.push(order); saveDb(d);
-    return Promise.resolve(order);
-  }
-  function myOrders() {
-    var u = currentUser();
-    if (!u) return [];
-    return db().orders.filter(function (o) { return o.userId === u.id; })
-      .sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
-  }
-  function cancelOrder(id) {
-    var d = db(), u = currentUser();
-    for (var i = 0; i < d.orders.length; i++) {
-      if (d.orders[i].id === id && u && d.orders[i].userId === u.id) {
-        d.orders[i].status = 'ملغي'; saveDb(d); return Promise.resolve(true);
-      }
-    }
-    return Promise.reject('مش لاقي الطلب.');
-  }
 
   /* ---------------------------------------------------------------- toast */
   var toastTimer = null;
@@ -316,17 +107,261 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, retry ? 8000 : 3600);
   }
-
-  /* حالات التحميل على أي زرار */
+  function fail(err, retry) {
+    var msg = typeof err === 'string' ? err : (err && err.message) || 'حصل خطأ غير متوقع. جرّب تاني.';
+    toast(msg, 'error', retry);
+  }
   function busy(btn, text) {
     if (!btn) return function () {};
     var old = btn.textContent, w = btn.style.minWidth;
     btn.disabled = true; btn.style.minWidth = btn.offsetWidth + 'px'; btn.textContent = text || 'لحظة…';
     return function () { btn.disabled = false; btn.textContent = old; btn.style.minWidth = w; };
   }
-  function fail(err, retry) {
-    var msg = typeof err === 'string' ? err : (err && err.message) || 'حصل خطأ غير متوقع. جرّب تاني.';
-    toast(msg, 'error', retry);
+
+  /* ------------------------------------------------------------------ api */
+  /* كل الطلبات بتروح للـ Node API. مفيش أي مفتاح قاعدة بيانات في المتصفح. */
+  var API_BASE = (CFG.apiBase || '').replace(/\/$/, '');
+  function online() { return !!API_BASE; }
+
+  function Session() {
+    try { return JSON.parse(localStorage.getItem(CFG.storageKey || 'moslehathy.session')) || null; }
+    catch (e) { return null; }
+  }
+  function setSession(s) {
+    try {
+      if (s) localStorage.setItem(CFG.storageKey || 'moslehathy.session', JSON.stringify(s));
+      else localStorage.removeItem(CFG.storageKey || 'moslehathy.session');
+    } catch (e) {}
+  }
+  function token() { var s = Session(); return s && s.access_token; }
+  function currentUser() { var s = Session(); return s ? s.user : null; }
+
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var headers = { 'Content-Type': 'application/json' };
+    var tk = token();
+    if (tk) headers.Authorization = 'Bearer ' + tk;
+    return fetch(API_BASE + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body != null ? JSON.stringify(opts.body) : undefined,
+      credentials: 'omit'
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (json) {
+        if (res.status === 401) {
+          setSession(null);
+          if (!/login|signup/.test(location.pathname)) {
+            location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
+          }
+        }
+        if (!res.ok) {
+          var e = new Error((json && json.error && json.error.message) || 'حصل خطأ في الاتصال بالسيرفر. جرّب تاني.');
+          e.status = res.status;
+          e.code = json && json.error && json.error.code;
+          e.details = json && json.error && json.error.details;
+          throw e;
+        }
+        return json && json.data !== undefined ? json.data : json;
+      });
+    }, function () {
+      var e = new Error('مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.');
+      e.offline = true;
+      throw e;
+    });
+  }
+
+  /* ------------------------------------------------------- demo adapter */
+  /* بيشتغل بس لما apiBase فاضي، عشان المعاينة تفضل شغالة قبل النشر. */
+  var DB_KEY = 'moslehathy.demo.v1';
+  function db() {
+    try { return JSON.parse(localStorage.getItem(DB_KEY)) || { users: [], bookings: [], session: null }; }
+    catch (e) { return { users: [], bookings: [], session: null }; }
+  }
+  function saveDb(d) { try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch (e) {} }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  var DEMO_CRAFTS = [
+    { id: 'c1', slug: 'plumb', name_ar: 'سباكة', tagline_ar: 'تسليك مواسير، تركيب سخان، إصلاح تسريبات', icon: 'plumb', min_price_egp: 150, sort_order: 1 },
+    { id: 'c2', slug: 'elec', name_ar: 'كهرباء', tagline_ar: 'أعطال، لوحات، تركيب إضاءة ومفاتيح', icon: 'elec', min_price_egp: 120, sort_order: 2 },
+    { id: 'c3', slug: 'ac', name_ar: 'تكييف وتبريد', tagline_ar: 'تركيب، صيانة، تنظيف وحدات', icon: 'ac', min_price_egp: 250, sort_order: 3 },
+    { id: 'c4', slug: 'carp', name_ar: 'نجارة', tagline_ar: 'أبواب، مطابخ، إصلاحات خشب', icon: 'carp', min_price_egp: 200, sort_order: 4 },
+    { id: 'c5', slug: 'paint', name_ar: 'نقاشة ودهانات', tagline_ar: 'دهان حوائط، معجون، ورق حائط', icon: 'paint', min_price_egp: 180, sort_order: 5 },
+    { id: 'c6', slug: 'alu', name_ar: 'ألومنيوم', tagline_ar: 'شبابيك، بلكونات، سلك وقطاعات', icon: 'alu', min_price_egp: 220, sort_order: 6 },
+    { id: 'c7', slug: 'plaster', name_ar: 'محارة وترميم', tagline_ar: 'محارة، سيراميك، ترميم حوائط', icon: 'plaster', min_price_egp: 260, sort_order: 7 },
+    { id: 'c8', slug: 'clean', name_ar: 'تنظيف', tagline_ar: 'شقق، سجاد، خزانات ومجالس', icon: 'clean', min_price_egp: 140, sort_order: 8 }
+  ];
+  function craftBy(slug) {
+    for (var i = 0; i < DEMO_CRAFTS.length; i++) if (DEMO_CRAFTS[i].slug === slug) return DEMO_CRAFTS[i];
+    return null;
+  }
+  function mkWorker(o) {
+    var c = craftBy(o.craft);
+    return {
+      id: o.id, full_name: o.name, avatar_url: '', craft: { slug: c.slug, name_ar: c.name_ar, icon: c.icon },
+      headline: o.headline, bio: o.bio, governorate: o.gov, area: o.area, rating: o.rate, rating_count: o.reviews_n,
+      jobs_done: o.jobs, years_experience: o.years, response_minutes: o.resp, is_available: true,
+      min_price_egp: o.price, is_demo: true,
+      services: o.services || [], portfolio: o.portfolio || [], availability: o.availability || [], reviews: o.reviews || []
+    };
+  }
+  var DEMO_WORKERS = [
+    mkWorker({ id: 'w1', name: 'محمود عبد الرحمن', craft: 'plumb', gov: 'القاهرة', area: 'مدينة نصر', rate: 4.9, reviews_n: 96, jobs: 312, years: 12, resp: 12, price: 150, headline: 'سباك محترف للشقق والعمارات', bio: 'سباك بخبرة ١٢ سنة في الشقق والعمارات، شغل نضيف والتزام بالمواعيد، وبيشتغل بمعداته.', services: [{ id: 's1', title_ar: 'تسليك مواسير', price_egp: 180 }, { id: 's2', title_ar: 'تركيب سخان', price_egp: 250 }, { id: 's3', title_ar: 'إصلاح تسريب', price_egp: 150 }], portfolio: [{ id: 'p1', caption: 'تركيب سخان غاز' }, { id: 'p2', caption: 'تسليك مطبخ' }, { id: 'p3', caption: 'تغيير خلاط' }], availability: [{ weekday: 0, start_time: '10:00', end_time: '18:00' }, { weekday: 2, start_time: '12:00', end_time: '20:00' }], reviews: [{ rating: 5, comment: 'جه في الميعاد بالظبط وشغل نضيف.', customer_name: 'سارة م.', created_at: '2026-11-02' }, { rating: 4, comment: 'شاطر وبيفهم بسرعة، بس اتأخر نص ساعة.', customer_name: 'محمد ع.', created_at: '2026-10-19' }] }),
+    mkWorker({ id: 'w2', name: 'أحمد السيد', craft: 'elec', gov: 'الجيزة', area: 'الدقي', rate: 4.8, reviews_n: 74, jobs: 268, years: 9, resp: 18, price: 130, headline: 'كهربائي أعطال ولوحات', bio: 'متخصص في أعطال اللوحات وتركيب الإضاءة الحديثة، بيفحص قبل ما يشتغل وبيسيب المكان نضيف.', services: [{ id: 's4', title_ar: 'إصلاح عطل كهرباء', price_egp: 150 }, { id: 's5', title_ar: 'تركيب نجف وإضاءة', price_egp: 200 }], portfolio: [{ id: 'p4', caption: 'لوحة توزيع' }, { id: 'p5', caption: 'إضاءة سبوت' }], availability: [{ weekday: 1, start_time: '09:00', end_time: '17:00' }], reviews: [{ rating: 5, comment: 'لاقى العطل بسرعة.', customer_name: 'كريم ر.', created_at: '2026-11-11' }] }),
+    mkWorker({ id: 'w3', name: 'كريم فتحي', craft: 'ac', gov: 'القاهرة', area: 'المعادي', rate: 4.9, reviews_n: 128, jobs: 401, years: 11, resp: 9, price: 250, headline: 'فني تكييف معتمد', bio: 'فني تكييف معتمد، بيعمل صيانة دورية وتنظيف كامل للوحدات مع ضمان على الشغل.', services: [{ id: 's6', title_ar: 'تنظيف تكييف', price_egp: 250 }, { id: 's7', title_ar: 'شحن فريون', price_egp: 400 }], portfolio: [{ id: 'p6', caption: 'تركيب سبليت' }, { id: 'p7', caption: 'صيانة وحدة' }, { id: 'p8', caption: 'تنظيف فلتر' }], availability: [{ weekday: 0, start_time: '11:00', end_time: '19:00' }], reviews: [{ rating: 5, comment: 'شغل ممتاز وسعر عادل.', customer_name: 'هالة ر.', created_at: '2026-12-01' }] }),
+    mkWorker({ id: 'w4', name: 'مصطفى كامل', craft: 'carp', gov: 'القاهرة', area: 'شبرا', rate: 4.7, reviews_n: 52, jobs: 189, years: 15, resp: 25, price: 200, headline: 'نجار موبيليا وأبواب', bio: 'نجار بيعمل أبواب ومطابخ وبيصلح في مكانه من غير ما ينقل الأثاث.', services: [{ id: 's8', title_ar: 'إصلاح باب', price_egp: 200 }], portfolio: [{ id: 'p9', caption: 'باب خشب' }], availability: [], reviews: [] }),
+    mkWorker({ id: 'w5', name: 'حسن الشريف', craft: 'paint', gov: 'الجيزة', area: 'فيصل', rate: 4.8, reviews_n: 61, jobs: 226, years: 10, resp: 30, price: 180, headline: 'نقاش دهانات وديكور', bio: 'نقاش بيده تفاصيل ديكور ودهانات حوائط، وبيغطي الأثاث قبل الشغل.', services: [{ id: 's9', title_ar: 'دهان غرفة', price_egp: 900 }], portfolio: [{ id: 'p10', caption: 'دهان حوائط' }], availability: [], reviews: [] }),
+    mkWorker({ id: 'w6', name: 'إبراهيم عادل', craft: 'alu', gov: 'القاهرة', area: 'حلوان', rate: 4.6, reviews_n: 33, jobs: 154, years: 8, resp: 40, price: 220, headline: 'ألومنيوم وشبك بلكونات', bio: 'مقاسات دقيقة وتركيب سريع لشبابيك وألومنيوم البلكونات.', services: [], portfolio: [], availability: [], reviews: [] }),
+    mkWorker({ id: 'w7', name: 'سعيد أبو زيد', craft: 'plaster', gov: 'القليوبية', area: 'بنها', rate: 4.7, reviews_n: 29, jobs: 132, years: 14, resp: 45, price: 260, headline: 'محارة وترميم', bio: 'محارة وترميم حوائط، بيشتغل باليومية أو بالمقطوعة حسب الشغل.', services: [], portfolio: [], availability: [], reviews: [] }),
+    mkWorker({ id: 'w8', name: 'نادية سالم', craft: 'clean', gov: 'القاهرة', area: 'التجمع الخامس', rate: 5, reviews_n: 44, jobs: 98, years: 6, resp: 15, price: 140, headline: 'فريق تنظيف شقق وسجاد', bio: 'فريق تنظيف متكامل للشقق والسجاد والخزانات، بمواد آمنة على الأطفال.', services: [{ id: 's10', title_ar: 'تنظيف شقة', price_egp: 600 }], portfolio: [{ id: 'p11', caption: 'تنظيف سجاد' }], availability: [], reviews: [] }),
+    mkWorker({ id: 'w9', name: 'طارق منصور', craft: 'plumb', gov: 'الإسكندرية', area: 'سيدي جابر', rate: 4.8, reviews_n: 58, jobs: 204, years: 13, resp: 20, price: 160, headline: 'سباك صرف وسخانات', bio: 'سباك في الإسكندرية، متخصص في تسليك الصرف وتركيب السخانات.', services: [], portfolio: [], availability: [], reviews: [] })
+  ];
+
+  /* ------------------------------------------------------------- helpers */
+  function arNum(n) {
+    return String(n).replace(/\./g, '\u066B').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+  function initials(name) { return String(name || '؟').trim().charAt(0) || '؟'; }
+  function avatarColor(seed) {
+    var s = String(seed || ''), h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 4;
+    return ['c1', 'c2', 'c3', 'c4'][h];
+  }
+  var STATUS = {
+    waiting: { label: 'قيد المراجعة', cls: '' },
+    accepted: { label: 'مقبول', cls: '' },
+    on_the_way: { label: 'في الطريق', cls: '' },
+    done: { label: 'مكتمل', cls: ' ok' },
+    cancelled: { label: 'ملغي', cls: ' muted' }
+  };
+  var FLOW = ['waiting', 'accepted', 'on_the_way', 'done'];
+
+  /* ------------------------------------------------------------ data API */
+  function getCrafts() {
+    if (online()) return apiFetch('/crafts');
+    return Promise.resolve(DEMO_CRAFTS);
+  }
+  function getWorkers(params) {
+    params = params || {};
+    if (online()) {
+      var qs = [];
+      Object.keys(params).forEach(function (k) { if (params[k]) qs.push(k + '=' + encodeURIComponent(params[k])); });
+      return apiFetch('/workers' + (qs.length ? '?' + qs.join('&') : ''));
+    }
+    var list = DEMO_WORKERS.filter(function (w) {
+      if (params.craft && w.craft.slug !== params.craft) return false;
+      if (params.governorate && w.governorate !== params.governorate) return false;
+      if (params.q) {
+        var hay = w.full_name + ' ' + w.craft.name_ar + ' ' + w.area + ' ' + w.governorate + ' ' + (w.headline || '');
+        if (hay.indexOf(params.q) === -1) return false;
+      }
+      return true;
+    });
+    return Promise.resolve(list);
+  }
+  function getWorker(id) {
+    if (online()) return apiFetch('/workers/' + encodeURIComponent(id));
+    for (var i = 0; i < DEMO_WORKERS.length; i++) if (DEMO_WORKERS[i].id === id) return Promise.resolve(DEMO_WORKERS[i]);
+    return Promise.reject(new Error('الفني مش موجود'));
+  }
+  function register(payload) {
+    if (online()) {
+      return apiFetch('/auth/register', { method: 'POST', body: payload }).then(function (d) {
+        setSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at, user: d.user });
+        return d.user;
+      });
+    }
+    var d = db(), email = String(payload.email).trim().toLowerCase();
+    if (d.users.some(function (u) { return u.email === email; })) return Promise.reject(new Error('الإيميل ده مسجل قبل كده. جرّب تسجيل الدخول.'));
+    var user = { id: uid(), email: email, full_name: payload.full_name, role: 'customer', governorate: payload.governorate, phone: payload.phone };
+    d.users.push({ user: user, password: payload.password });
+    saveDb(d);
+    setSession({ access_token: 'demo-' + uid(), refresh_token: 'demo-' + uid(), expires_at: null, user: user });
+    return Promise.resolve(user);
+  }
+  function login(email, password) {
+    if (online()) {
+      return apiFetch('/auth/login', { method: 'POST', body: { email: email, password: password } }).then(function (d) {
+        setSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at, user: d.user });
+        return d.user;
+      });
+    }
+    var d = db(), key = String(email).trim().toLowerCase(), found = null;
+    d.users.forEach(function (u) { if (u.user.email === key) found = u; });
+    if (!found) return Promise.reject(new Error('مفيش حساب بالإيميل ده. تقدر تعمل حساب جديد.'));
+    if (found.password !== password) return Promise.reject(new Error('الإيميل أو كلمة السر غلط.'));
+    setSession({ access_token: 'demo-' + uid(), refresh_token: 'demo-' + uid(), expires_at: null, user: found.user });
+    return Promise.resolve(found.user);
+  }
+  function logout() { setSession(null); location.href = 'index.html'; }
+  function getMe() {
+    if (online()) return apiFetch('/me');
+    var u = currentUser();
+    return u ? Promise.resolve(u) : Promise.reject(new Error('لازم تسجل دخول الأول.'));
+  }
+  function patchMe(patch) {
+    if (online()) return apiFetch('/me', { method: 'PATCH', body: patch }).then(function (u) {
+      var s = Session(); if (s) { s.user = u; setSession(s); }
+      return u;
+    });
+    var d = db(), s = Session();
+    d.users.forEach(function (row) { if (row.user.id === s.user.id) { Object.keys(patch).forEach(function (k) { row.user[k] = patch[k]; }); s.user = row.user; } });
+    saveDb(d); setSession(s);
+    return Promise.resolve(s.user);
+  }
+  function getBookings() {
+    if (online()) return apiFetch('/bookings');
+    var s = Session();
+    if (!s) return Promise.resolve([]);
+    return Promise.resolve(db().bookings.filter(function (b) { return b.customer_id === s.user.id; }).reverse());
+  }
+  function createBooking(payload) {
+    if (online()) return apiFetch('/bookings', { method: 'POST', body: payload });
+    var s = Session();
+    if (!s) return Promise.reject(new Error('لازم تسجل دخول الأول.'));
+    var w = null;
+    DEMO_WORKERS.forEach(function (x) { if (x.id === payload.worker_id) w = x; });
+    var d = db();
+    var b = {
+      id: uid(), code: 'MO-' + Math.floor(100000 + Math.random() * 899999), status: 'waiting',
+      description: payload.description || '', scheduled_date: payload.scheduled_date,
+      scheduled_slot: payload.scheduled_slot, price_egp: w ? w.min_price_egp : 0,
+      address: payload.address_text || '', created_at: new Date().toISOString(), is_demo: true,
+      worker: w ? { id: w.id, full_name: w.full_name, craft: w.craft } : null,
+      customer_id: s.user.id, events: [{ status: 'waiting', note: '', created_at: new Date().toISOString() }]
+    };
+    d.bookings.push(b); saveDb(d);
+    return Promise.resolve(b);
+  }
+  function setBookingStatus(id, status, note) {
+    if (online()) return apiFetch('/bookings/' + encodeURIComponent(id) + '/status', { method: 'POST', body: { status: status, note: note || '' } });
+    var d = db();
+    d.bookings.forEach(function (b) { if (b.id === id || b.code === id) { b.status = status; (b.events = b.events || []).push({ status: status, note: note || '', created_at: new Date().toISOString() }); } });
+    saveDb(d);
+    return Promise.resolve({ ok: true });
+  }
+  function reviewBooking(id, rating, comment) {
+    if (online()) return apiFetch('/bookings/' + encodeURIComponent(id) + '/review', { method: 'POST', body: { rating: rating, comment: comment || '' } });
+    var d = db();
+    d.bookings.forEach(function (b) { if (b.id === id || b.code === id) { b.review = { rating: rating, comment: comment || '' }; } });
+    saveDb(d);
+    return Promise.resolve({ ok: true });
+  }
+  function adminOverview() {
+    if (online()) return apiFetch('/admin/overview');
+    var d = db();
+    return Promise.resolve({ bookings: d.bookings.length, workers: DEMO_WORKERS.length, customers: d.users.length, pending_bookings: d.bookings.filter(function (b) { return b.status === 'waiting'; }).length });
+  }
+  function adminWorkers() {
+    if (online()) return apiFetch('/admin/workers');
+    return Promise.resolve(DEMO_WORKERS);
+  }
+  function adminBookings() {
+    if (online()) return apiFetch('/admin/bookings');
+    return Promise.resolve(db().bookings.slice().reverse());
+  }
+  function patchWorker(id, patch) {
+    if (online()) return apiFetch('/admin/workers/' + encodeURIComponent(id), { method: 'PATCH', body: patch });
+    return Promise.resolve({ ok: true });
   }
 
   /* --------------------------------------------------------------- chrome */
@@ -363,7 +398,7 @@
             '<span class="tt-ico tt-ico-moon"><svg aria-hidden="true"><use href="#i-moon"/></svg></span></span>' +
           '</button>' +
           (u
-            ? '<a class="btn btn-sm btn-login" href="profile.html">' + String(u.name).split(' ')[0] + '</a>'
+            ? '<a class="btn btn-sm btn-login" href="profile.html">' + String(u.full_name || '').split(' ')[0] + '</a>'
             : '<a class="btn btn-sm btn-login" href="login.html">تسجيل الدخول</a>') +
           '<a class="btn btn-sm btn-primary btn-cta" href="pros.html">اطلب صنايعي</a>' +
           '<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="القائمة">' +
@@ -394,7 +429,6 @@
     function stuck() { if (h) h.classList.toggle('is-stuck', window.scrollY > 4); }
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
   }
-  function escapeText(s) { return String(s == null ? '' : s); }
 
   function footer() {
     var host = $('#app-footer');
@@ -417,8 +451,16 @@
           '<span class="footer-badge"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> نسخة معاينة</span>' +
         '</div>' +
       '</div></footer>' +
-      '<a class="fab" href="pros.html" aria-label="اطلب صنايعي">' +
-        '<svg aria-hidden="true"><use href="#i-wrench"/></svg><span>اطلب صنايعي</span></a>';
+      '<a class="fab" href="pros.html" aria-label="اطلب صنايعي" title="اطلب صنايعي">' +
+        '<svg aria-hidden="true"><use href="#i-wrench"/></svg></a>';
+
+    setTimeout(function () {
+      var fab = $('.fab'), f = $('.site-footer');
+      if (!fab || !f || !window.IntersectionObserver) return;
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { fab.classList.toggle('is-hidden', en.isIntersecting); });
+      }, { rootMargin: '0px 0px -20px 0px' }).observe(f);
+    }, 0);
   }
 
   /* ------------------------------------------------------------ validation */
@@ -429,555 +471,180 @@
     if (msg) { wrap.classList.add('invalid'); if (e) e.textContent = msg; }
     else { wrap.classList.remove('invalid'); if (e) e.textContent = ''; }
   }
-  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()); }
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(v).trim()); }
   function validPhone(v) { return /^01[0125][0-9]{8}$/.test(String(v).replace(/[\s-]/g, '')); }
   function bindLiveClear(form) {
     $$('.input, .select, .textarea', form).forEach(function (f) {
       f.addEventListener('input', function () { setError(f, ''); });
     });
   }
+  function param(n) { return new URLSearchParams(location.search).get(n) || ''; }
+  function go(u) { location.href = u; }
+  function requireAuth(next) {
+    if (token()) return true;
+    go('login.html?next=' + encodeURIComponent(next || (location.pathname.split('/').pop() + location.search)));
+    return false;
+  }
+  function emptyState(iconName, title, text, btnLabel, btnHref) {
+    var e = el('div', 'panel empty');
+    var b = el('div', 'ico-badge'); b.appendChild(icon(iconName)); e.appendChild(b);
+    e.appendChild(el('h3', null, title));
+    e.appendChild(el('p', null, text));
+    if (btnLabel) { var a = el('a', 'btn btn-primary', btnLabel); a.href = btnHref; e.appendChild(a); }
+    return e;
+  }
+  function loadingState(text) {
+    var e = el('div', 'panel empty');
+    e.appendChild(el('p', null, text || 'بنجهز البيانات…'));
+    return e;
+  }
 
-  /* --------------------------------------------------------------- pages */
+  /* ---------------------------------------------------------------- pages */
   var PAGES = {};
 
-  /* ---- login ---- */
+  /* login */
   PAGES.login = function () {
     var form = $('#loginForm');
     if (!form) return;
-    if (currentUser()) { go('profile.html'); return; }
+    if (token()) { go(param('next') || 'profile.html'); return; }
     bindLiveClear(form);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var login = $('#loginId'), pass = $('#loginPass'), ok = true;
-      if (!login.value.trim()) { setError(login, 'اكتب الإيميل أو رقم الموبايل'); ok = false; }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var email = $('#loginId'), pass = $('#loginPass'), ok = true;
+      if (!validEmail(email.value)) { setError(email, 'اكتب إيميل صحيح'); ok = false; }
       if (pass.value.length < 6) { setError(pass, 'كلمة السر ٦ حروف على الأقل'); ok = false; }
       if (!ok) return;
-      var btn = $('#loginBtn'), done = busy(btn, 'بندخل…');
-      signIn(login.value, pass.value).then(function (u) {
-        toast('أهلاً ' + u.name.split(' ')[0] + '، دخلت حسابك');
-        setTimeout(function () { go(param('next') || 'profile.html'); }, 500);
+      var done = busy($('#loginBtn'), 'بندخل…');
+      login(email.value.trim(), pass.value).then(function (u) {
+        toast('أهلاً ' + String(u.full_name || '').split(' ')[0]);
+        setTimeout(function () { go(param('next') || 'profile.html'); }, 450);
       }).catch(function (err) {
-        done();
-        setError(pass, String(err));
+        done(); setError(pass, err.message);
         fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
       });
     });
   };
 
-  /* ---- signup ---- */
+  /* signup */
   PAGES.signup = function () {
     var form = $('#signupForm');
     if (!form) return;
-    if (currentUser()) { go('profile.html'); return; }
+    if (token()) { go(param('next') || 'profile.html'); return; }
     bindLiveClear(form);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = $('#suName'), email = $('#suEmail'), phone = $('#suPhone'),
-          city = $('#suCity'), pass = $('#suPass'), agree = $('#suAgree'), ok = true;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var name = $('#suName'), email = $('#suEmail'), phone = $('#suPhone'), gov = $('#suCity'), pass = $('#suPass'), agree = $('#suAgree'), ok = true;
       if (name.value.trim().length < 3) { setError(name, 'اكتب اسمك بالكامل'); ok = false; }
       if (!validEmail(email.value)) { setError(email, 'الإيميل مش صحيح'); ok = false; }
       if (!validPhone(phone.value)) { setError(phone, 'رقم موبايل مصري يبدأ بـ 010 أو 011 أو 012 أو 015'); ok = false; }
-      if (!city.value) { setError(city, 'اختار المحافظة'); ok = false; }
+      if (!gov.value) { setError(gov, 'اختار المحافظة'); ok = false; }
       if (pass.value.length < 6) { setError(pass, 'كلمة السر ٦ حروف على الأقل'); ok = false; }
       if (!agree.checked) { setError(agree, 'لازم توافق على الشروط'); ok = false; }
       if (!ok) return;
-      var btn = $('#signupBtn'), doneSignup = busy(btn, 'بنعمل الحساب…');
-      signUp({ name: name.value, email: email.value, phone: phone.value.replace(/[\s-]/g, ''), city: city.value, password: pass.value })
-        .then(function () {
-          toast('تم إنشاء حسابك');
-          setTimeout(function () { go(param('next') || 'profile.html'); }, 500);
-        })
-        .catch(function (err) {
-          doneSignup();
-          setError(email, String(err));
-          fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
-        });
-    });
-  };
-
-  /* ---- pros list ---- */
-  PAGES.pros = function () {
-    var grid = $('#prosGrid');
-    if (!grid) return;
-    var q = $('#proSearch'), craftSel = $('#proCraft'), sortSel = $('#proSort'), count = $('#proCount');
-
-    function render() {
-      var term = q.value.trim(), craft = craftSel.value, sort = sortSel.value;
-      var list = PROS.filter(function (p) {
-        var c = craftOf(p.craft);
-        if (craft && p.craft !== craft) return false;
-        if (!term) return true;
-        return (p.name + ' ' + (c ? c.name : '') + ' ' + p.area + ' ' + p.city + ' ' + p.tags.join(' ')).indexOf(term) > -1;
-      });
-      if (sort === 'rate') list.sort(function (a, b) { return b.rate - a.rate; });
-      if (sort === 'price') list.sort(function (a, b) { return a.from - b.from; });
-      if (sort === 'jobs') list.sort(function (a, b) { return b.jobs - a.jobs; });
-
-      grid.textContent = '';
-      count.textContent = 'متاح ' + arNum(list.length) + ' فني';
-      if (!list.length) {
-        var e = el('div', 'panel empty');
-        var b = el('div', 'ico-badge'); b.appendChild(icon('search'));
-        e.appendChild(b);
-        e.appendChild(el('h3', null, 'مفيش فني بالبحث ده'));
-        e.appendChild(el('p', null, 'جرّب كلمة تانية أو شيل الفلتر واختار القسم من الأول.'));
-        grid.appendChild(e);
-        return;
-      }
-      list.forEach(function (p) {
-        var c = craftOf(p.craft);
-        var card = el('article', 'pro-card');
-        var top = el('div', 'pro-card-top');
-        var av = el('div', 'avatar ' + p.color, initials(p.name));
-        var badge = el('span', 'badge'); badge.appendChild(icon('check')); av.appendChild(badge);
-        var meta = el('div', 'pro-meta');
-        meta.appendChild(el('strong', null, p.name));
-        var sub = el('span', null, (c ? c.name : '') + ' · ' + p.area + '، ' + p.city);
-        meta.appendChild(sub);
-        var rate = el('span', 'rate');
-        rate.appendChild(icon('star'));
-        rate.appendChild(el('span', null, arNum(p.rate)));
-        rate.appendChild(el('span', null, '(' + arNum(p.jobs) + ' شغلانة)'));
-        meta.appendChild(rate);
-        top.appendChild(av); top.appendChild(meta);
-        card.appendChild(top);
-
-        var tags = el('div', 'pro-tags');
-        p.tags.forEach(function (t) { tags.appendChild(el('span', 'chip', t)); });
-        tags.appendChild(el('span', 'chip muted', 'خبرة ' + p.years + ' سنة'));
-        card.appendChild(tags);
-
-        var foot = el('div', 'pro-foot');
-        var price = el('div', 'price', 'من ' + arNum(p.from) + ' ج.م');
-        price.appendChild(el('small', null, ' للزيارة'));
-        var actions = el('div', 'order-actions');
-        var details = el('a', 'btn btn-sm btn-navy', 'التفاصيل');
-        details.href = 'pro.html?id=' + encodeURIComponent(p.id);
-        var book = el('a', 'btn btn-sm btn-primary', 'احجز');
-        book.href = 'booking.html?pro=' + encodeURIComponent(p.id);
-        actions.appendChild(details); actions.appendChild(book);
-        foot.appendChild(price); foot.appendChild(actions);
-        card.appendChild(foot);
-        grid.appendChild(card);
-      });
-    }
-    q.addEventListener('input', render);
-    craftSel.addEventListener('change', render);
-    sortSel.addEventListener('change', render);
-    var pre = param('craft');
-    if (pre) craftSel.value = pre;
-    render();
-  };
-
-  /* ---- pro profile ---- */
-  PAGES.pro = function () {
-    var host = $('#proProfile');
-    if (!host) return;
-    var p = proById(param('id'));
-    if (!p) {
-      var e = el('div', 'panel empty');
-      var b = el('div', 'ico-badge'); b.appendChild(icon('alert'));
-      e.appendChild(b);
-      e.appendChild(el('h3', null, 'الفني مش موجود'));
-      e.appendChild(el('p', null, 'يمكن اللينك قديم. ارجع لقايمة الفنيين واختار من هناك.'));
-      var back = el('a', 'btn btn-primary', 'كل الفنيين'); back.href = 'pros.html';
-      e.appendChild(back); host.appendChild(e); return;
-    }
-    var c = craftOf(p.craft);
-    host.innerHTML = '';
-    var hero = el('div', 'profile-hero');
-    var av = el('div', 'avatar ' + p.color, initials(p.name));
-    var badge = el('span', 'badge'); badge.appendChild(icon('check')); av.appendChild(badge);
-    hero.appendChild(av);
-    var info = el('div');
-    info.appendChild(el('h1', null, p.name));
-    var sub = el('div', 'sub');
-    var s1 = el('span'); s1.appendChild(icon('wrench')); s1.appendChild(el('span', null, c ? c.name : '')); sub.appendChild(s1);
-    var s2 = el('span'); s2.appendChild(icon('pin')); s2.appendChild(el('span', null, p.area + '، ' + p.city)); sub.appendChild(s2);
-    var s3 = el('span'); s3.appendChild(icon('shield')); s3.appendChild(el('span', null, 'هوية متحقق منها')); sub.appendChild(s3);
-    info.appendChild(sub);
-    hero.appendChild(info);
-    var cta = el('div', 'form-actions');
-    var bookBtn = el('a', 'btn btn-primary', 'احجز مع ' + p.name.split(' ')[0]);
-    bookBtn.href = 'booking.html?pro=' + encodeURIComponent(p.id);
-    var callBtn = el('a', 'btn btn-white', 'اتصل');
-    callBtn.href = 'tel:+201145237482';
-    cta.appendChild(bookBtn); cta.appendChild(callBtn);
-    hero.appendChild(cta);
-    host.appendChild(hero);
-
-    var stats = el('div', 'stat-row');
-    [[arNum(p.rate), 'التقييم'], [arNum(p.jobs), 'شغلانة مكتملة'], [arNum(p.years) + ' سنة', 'خبرة']].forEach(function (s) {
-      var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); stats.appendChild(d);
-    });
-    host.appendChild(stats);
-
-    var two = el('div', 'two-col');
-    var left = el('div', 'panel');
-    var lh = el('div', 'panel-head');
-    var lb = el('div', 'ico-badge'); lb.appendChild(icon('info')); lh.appendChild(lb);
-    lh.appendChild(el('h2', null, 'نبذة')); left.appendChild(lh);
-    left.appendChild(el('p', null, p.about));
-    var ul = el('ul', 'list-plain');
-    ['شغل بضمان على الإصلاح', 'بيوصل بمعداته وأدواته', 'أسعار معلنة قبل البدء'].forEach(function (t) {
-      var li = el('li'); li.appendChild(icon('check')); li.appendChild(el('span', null, t)); ul.appendChild(li);
-    });
-    left.appendChild(ul);
-
-    var revHead = el('div', 'panel-head'); revHead.style.marginTop = '18px';
-    var rb = el('div', 'ico-badge'); rb.appendChild(icon('star')); revHead.appendChild(rb);
-    revHead.appendChild(el('h2', null, 'تقييمات العملاء')); left.appendChild(revHead);
-    [['سارة م.', '5', 'جه في الميعاد بالظبط وشغل نضيف، والسعر زي ما اتفقنا.'],
-     ['محمد ع.', '4.8', 'شاطر وبيفهم بسرعة، بس اتأخر نص ساعة.'],
-     ['هالة ر.', '5', 'أول مرة أحجز من الموقع، التجربة كانت سهلة.']
-    ].forEach(function (r) {
-      var rv = el('div', 'review');
-      var rh = el('div', 'review-head');
-      rh.appendChild(el('b', null, r[0]));
-      var rt = el('span', 'rate'); rt.appendChild(icon('star')); rt.appendChild(el('span', null, r[1])); rh.appendChild(rt);
-      rv.appendChild(rh);
-      rv.appendChild(el('p', null, r[2]));
-      left.appendChild(rv);
-    });
-
-    var right = el('div', 'panel summary');
-    var sh = el('div', 'panel-head');
-    var sb = el('div', 'ico-badge'); sb.appendChild(icon('card')); sh.appendChild(sb);
-    sh.appendChild(el('h2', null, 'السعر')); right.appendChild(sh);
-    var r1 = el('div', 'sum-row'); r1.appendChild(el('span', null, 'سعر الزيارة')); r1.appendChild(el('b', null, p.from + ' ج.م')); right.appendChild(r1);
-    var r2 = el('div', 'sum-row'); r2.appendChild(el('span', null, 'الدفع')); r2.appendChild(el('span', null, 'كاش بعد إتمام الشغل')); right.appendChild(r2);
-    var r3 = el('div', 'sum-row'); r3.appendChild(el('span', null, 'الإلغاء')); r3.appendChild(el('span', null, 'مجاني قبل ٣ ساعات')); right.appendChild(r3);
-    var bb = el('a', 'btn btn-primary btn-block', 'احجز الميعاد');
-    bb.href = 'booking.html?pro=' + encodeURIComponent(p.id);
-    right.appendChild(bb);
-    two.appendChild(left); two.appendChild(right);
-    host.appendChild(two);
-  };
-
-  /* ---- booking ---- */
-  PAGES.booking = function () {
-    var form = $('#bookingForm');
-    if (!form) return;
-    var proSel = $('#bkPro'), craftSel = $('#bkCraft'), dateWrap = $('#bkDays'),
-        slotWrap = $('#bkSlots'), priceOut = $('#bkPrice'), sumCraft = $('#sumCraft'),
-        sumPro = $('#sumPro'), sumDate = $('#sumDate'), sumSlot = $('#sumSlot');
-
-    CRAFTS.forEach(function (c) {
-      var o = el('option', null, c.name); o.value = c.slug; craftSel.appendChild(o);
-    });
-    var prePro = proById(param('pro'));
-    PROS.forEach(function (p) {
-      var c = craftOf(p.craft);
-      var o = el('option', null, p.name + ' — ' + (c ? c.name : ''));
-      o.value = p.id; proSel.appendChild(o);
-    });
-    if (prePro) { proSel.value = prePro.id; craftSel.value = prePro.craft; }
-    else if (param('craft')) craftSel.value = param('craft');
-
-    var state = { date: '', slot: '' };
-
-    function days() {
-      dateWrap.textContent = '';
-      var names = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-      for (var i = 0; i < 7; i++) {
-        var d = new Date(); d.setDate(d.getDate() + i);
-        var iso = d.toISOString().slice(0, 10);
-        var b = el('button', 'day'); b.type = 'button';
-        b.setAttribute('aria-pressed', state.date === iso ? 'true' : 'false');
-        b.appendChild(el('b', null, i === 0 ? 'النهاردة' : i === 1 ? 'بكرة' : names[d.getDay()]));
-        b.appendChild(el('span', null, d.getDate() + '/' + (d.getMonth() + 1)));
-        (function (iso) {
-          b.addEventListener('click', function () {
-            state.date = iso;
-            $$('.day', dateWrap).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-            b.setAttribute('aria-pressed', 'true');
-            setError(dateWrap, '');
-            sync();
-          });
-        })(iso);
-        dateWrap.appendChild(b);
-      }
-    }
-    function slots() {
-      slotWrap.textContent = '';
-      ['09:00 ص', '11:00 ص', '01:00 م', '03:00 م', '05:00 م', '07:00 م', '09:00 م'].forEach(function (s) {
-        var b = el('button', 'slot', s); b.type = 'button';
-        b.setAttribute('aria-pressed', state.slot === s ? 'true' : 'false');
-        b.addEventListener('click', function () {
-          state.slot = s;
-          $$('.slot', slotWrap).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-          b.setAttribute('aria-pressed', 'true');
-          setError(slotWrap, '');
-          sync();
-        });
-        slotWrap.appendChild(b);
-      });
-    }
-    function sync() {
-      var p = proById(proSel.value), c = craftOf(craftSel.value);
-      sumCraft.textContent = c ? c.name : '—';
-      sumPro.textContent = p ? p.name : 'أي فني متاح';
-      sumDate.textContent = state.date || '—';
-      sumSlot.textContent = state.slot || '—';
-      priceOut.textContent = (p ? p.from : (c ? c.from : 0)) + ' ج.م';
-    }
-    proSel.addEventListener('change', function () {
-      var p = proById(proSel.value);
-      if (p) craftSel.value = p.craft;
-      sync();
-    });
-    craftSel.addEventListener('change', sync);
-    days(); slots(); sync();
-    bindLiveClear(form);
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!requireAuth('booking.html' + location.search)) return;
-      var addr = $('#bkAddress'), notes = $('#bkNotes'), ok = true;
-      if (!state.date) { setError(dateWrap, 'اختار اليوم'); ok = false; }
-      if (!state.slot) { setError(slotWrap, 'اختار الميعاد'); ok = false; }
-      if (addr.value.trim().length < 8) { setError(addr, 'اكتب العنوان بالتفصيل (شارع، رقم عمارة، دور)'); ok = false; }
-      if (!ok) { toast('كمّل البيانات الناقصة', 'error'); return; }
-      var p = proById(proSel.value);
-      var btn = $('#bkSubmit'), doneBook = busy(btn, 'بنحجز…');
-      createOrder({
-        craft: craftSel.value, proId: p ? p.id : '', proName: p ? p.name : '',
-        date: state.date, slot: state.slot, address: addr.value.trim(),
-        notes: notes.value.trim(), price: (p ? p.from : craftOf(craftSel.value).from)
-      }).then(function (o) {
-        toast('تم استلام طلبك ' + o.id);
-        setTimeout(function () { go('orders.html?new=' + encodeURIComponent(o.id)); }, 600);
+      var done = busy($('#signupBtn'), 'بنعمل الحساب…');
+      register({
+        full_name: name.value.trim(), email: email.value.trim(),
+        password: pass.value, phone: phone.value.replace(/[\s-]/g, ''), governorate: gov.value
+      }).then(function () {
+        toast('تم إنشاء حسابك');
+        setTimeout(function () { go(param('next') || 'profile.html'); }, 450);
       }).catch(function (err) {
-        doneBook();
+        done();
+        if (err.details && err.details.length) {
+          var map = { email: email, phone: phone, password: pass, full_name: name, governorate: gov };
+          err.details.forEach(function (f) { if (map[f]) setError(map[f], err.message); });
+        } else setError(email, err.message);
         fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
       });
     });
   };
 
-  /* ---- orders ---- */
-  PAGES.orders = function () {
-    var host = $('#ordersList');
-    if (!host) return;
-    if (!requireAuth('orders.html')) return;
-    var list = myOrders();
-    host.textContent = '';
-    if (!list.length) {
-      var e = el('div', 'panel empty');
-      var b = el('div', 'ico-badge'); b.appendChild(icon('list'));
-      e.appendChild(b);
-      e.appendChild(el('h3', null, 'مفيش طلبات لسه'));
-      e.appendChild(el('p', null, 'اختار الخدمة اللي محتاجها واحجز فني، وطلبك هيظهر هنا مع حالته.'));
-      var cta = el('a', 'btn btn-primary', 'اطلب صنايعي'); cta.href = 'pros.html';
-      e.appendChild(cta); host.appendChild(e); return;
-    }
-    list.forEach(function (o) {
-      var c = craftOf(o.craft);
-      var card = el('article', 'order-card');
-      var top = el('div', 'order-top');
-      var ib = el('div', 'ico-badge'); ib.appendChild(icon(c ? c.icon : 'wrench'));
-      top.appendChild(ib);
-      var title = el('div', 'order-title');
-      title.appendChild(el('b', null, (c ? c.name : 'خدمة') + ' — ' + o.id));
-      title.appendChild(el('span', null, 'اتعمل في ' + new Date(o.createdAt).toLocaleDateString('ar-EG')));
-      top.appendChild(title);
-      var st = el('span', 'status' + (o.status === 'ملغي' ? ' muted' : ''), o.status);
-      top.appendChild(st);
-      card.appendChild(top);
-
-      var rows = el('dl', 'order-rows');
-      [['الفني', o.proName || 'أي فني متاح'], ['الميعاد', o.date + ' — ' + o.slot],
-       ['العنوان', o.address], ['السعر', o.price + ' ج.م']].forEach(function (r) {
-        var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); rows.appendChild(d);
-      });
-      card.appendChild(rows);
-
-      var acts = el('div', 'order-actions');
-      var again = el('a', 'btn btn-sm btn-navy', 'احجز تاني');
-      again.href = 'booking.html?pro=' + encodeURIComponent(o.proId || '');
-      acts.appendChild(again);
-      if (o.status !== 'ملغي') {
-        var cancel = el('button', 'btn btn-sm btn-ghost-hero', 'إلغاء الطلب');
-        cancel.type = 'button';
-        cancel.addEventListener('click', function () {
-          cancel.disabled = true;
-          cancelOrder(o.id).then(function () { toast('تم إلغاء الطلب ' + o.id); PAGES.orders(); })
-            .catch(function (err) { cancel.disabled = false; toast(String(err), 'error'); });
-        });
-        acts.appendChild(cancel);
-      }
-      card.appendChild(acts);
-      host.appendChild(card);
-    });
-    if (param('new')) toast('تم تسجيل الطلب ' + param('new') + ' — هنتواصل معاك لتأكيد الميعاد');
-  };
-
-  /* ---- profile ---- */
-  PAGES.profile = function () {
-    var u = currentUser();
-    if (!u) { go('login.html?next=profile.html'); return; }
-    var nameOut = $('#pfName'), emailOut = $('#pfEmail'), phoneOut = $('#pfPhone'),
-        cityOut = $('#pfCity'), av = $('#pfAvatar'), ordersCount = $('#pfOrders');
-    nameOut.textContent = u.name;
-    emailOut.textContent = u.email;
-    phoneOut.textContent = u.phone;
-    cityOut.textContent = u.city || '—';
-    av.textContent = initials(u.name);
-    ordersCount.textContent = String(myOrders().length);
-
-    var form = $('#profileForm');
-    var fName = $('#pfNameInput'), fPhone = $('#pfPhoneInput'), fCity = $('#pfCityInput'), fAddr = $('#pfAddrInput');
-    fName.value = u.name; fPhone.value = u.phone; fCity.value = u.city || ''; fAddr.value = u.address || '';
-    bindLiveClear(form);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var ok = true;
-      if (fName.value.trim().length < 3) { setError(fName, 'اكتب اسمك بالكامل'); ok = false; }
-      if (!validPhone(fPhone.value)) { setError(fPhone, 'رقم موبايل مصري صحيح'); ok = false; }
-      if (!fCity.value.trim()) { setError(fCity, 'اكتب المحافظة'); ok = false; }
-      if (!ok) return;
-      saveProfile({ name: fName.value.trim(), phone: fPhone.value.replace(/[\s-]/g, ''), city: fCity.value.trim(), address: fAddr.value.trim() })
-        .then(function () { toast('تم حفظ بياناتك'); setTimeout(function () { location.reload(); }, 700); });
-    });
-    var out = $('#logoutBtn');
-    if (out) out.addEventListener('click', function () { signOut(); });
-  };
-
-
-  /* ======================================================================
-     امتدادات: قايمة فنيين قابلة للإدارة، فلاتر أوسع، معرض شغل،
-     خط زمني للطلب، تقييم بعد الإكمال، ولوحة إدارة.
-     ====================================================================== */
-  var STATUS_FLOW = ['قيد المراجعة', 'مقبول', 'شغال', 'مكتمل'];
-
-  function prosList() {
-    var d = db();
-    return (d.pros && d.pros.length) ? d.pros : PROS;
-  }
-  proById = function (id) {
-    var list = prosList();
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
-    return null;
-  };
-  function savePro(p) {
-    var d = db();
-    if (!d.pros || !d.pros.length) d.pros = PROS.slice();
-    if (p.id) {
-      for (var i = 0; i < d.pros.length; i++) if (d.pros[i].id === p.id) { d.pros[i] = p; break; }
-    } else {
-      p.id = 'p' + uid();
-      d.pros.push(p);
-    }
-    saveDb(d);
-    return p;
-  }
-  function deletePro(id) {
-    var d = db();
-    if (!d.pros || !d.pros.length) d.pros = PROS.slice();
-    d.pros = d.pros.filter(function (x) { return x.id !== id; });
-    saveDb(d);
-    return Promise.resolve(true);
-  }
-  function allOrders() {
-    return db().orders.slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
-  }
-  function setOrderStatus(id, status) {
-    var d = db();
-    for (var i = 0; i < d.orders.length; i++) if (d.orders[i].id === id) { d.orders[i].status = status; saveDb(d); return Promise.resolve(true); }
-    return Promise.reject('مش لاقي الطلب');
-  }
-  function rateOrder(id, stars, note) {
-    var d = db(), u = currentUser();
-    for (var i = 0; i < d.orders.length; i++) {
-      if (d.orders[i].id === id && u && d.orders[i].userId === u.id) {
-        d.orders[i].rating = stars; d.orders[i].ratingNote = note || '';
-        saveDb(d); return Promise.resolve(true);
-      }
-    }
-    return Promise.reject('مش لاقي الطلب');
-  }
-  function areasOf() {
-    var out = [];
-    prosList().forEach(function (p) { if (out.indexOf(p.area) === -1) out.push(p.area); });
-    return out.sort();
-  }
-
-  /* ---- pros list (فلترة كاملة) ---- */
+  /* pros */
   PAGES.pros = function () {
     var grid = $('#prosGrid');
     if (!grid) return;
     var q = $('#proSearch'), craftSel = $('#proCraft'), areaSel = $('#proArea'),
         rateSel = $('#proRate'), priceSel = $('#proPrice'), sortSel = $('#proSort'), count = $('#proCount');
+    var all = [];
 
-    areasOf().forEach(function (a) {
-      var o = el('option', null, a); o.value = a; if (areaSel) areaSel.appendChild(o);
+    grid.appendChild(loadingState('بنجيب الفنيين المتاحين…'));
+    getCrafts().then(function (crafts) {
+      crafts.forEach(function (c) {
+        var o = el('option', null, c.name_ar); o.value = c.slug; craftSel.appendChild(o);
+      });
+      return getWorkers({});
+    }).then(function (list) {
+      all = list;
+      var areas = [];
+      list.forEach(function (w) { if (w.area && areas.indexOf(w.area) === -1) areas.push(w.area); });
+      areas.sort().forEach(function (a) { var o = el('option', null, a); o.value = a; areaSel.appendChild(o); });
+      if (param('craft')) craftSel.value = param('craft');
+      render();
+    }).catch(function (err) {
+      grid.textContent = '';
+      var e = emptyState('alert', 'مقدرناش نجيب الفنيين', 'في مشكلة في الاتصال. جرّب تاني بعد شوية.', 'حاول تاني', 'pros.html');
+      grid.appendChild(e);
+      fail(err);
     });
 
     function render() {
-      var term = q.value.trim(), craft = craftSel.value, area = areaSel ? areaSel.value : '',
-          minRate = rateSel ? parseFloat(rateSel.value || '0') : 0,
-          maxPrice = priceSel ? parseInt(priceSel.value || '0', 10) : 0,
-          sort = sortSel.value;
-      var list = prosList().filter(function (p) {
-        var c = craftOf(p.craft);
-        if (craft && p.craft !== craft) return false;
-        if (area && p.area !== area) return false;
-        if (minRate && p.rate < minRate) return false;
-        if (maxPrice && p.from > maxPrice) return false;
+      var term = q.value.trim(), craft = craftSel.value, area = areaSel.value,
+          minRate = parseFloat(rateSel.value || '0'), maxPrice = parseInt(priceSel.value || '0', 10), sort = sortSel.value;
+      var list = all.filter(function (w) {
+        if (craft && w.craft.slug !== craft) return false;
+        if (area && w.area !== area) return false;
+        if (minRate && w.rating < minRate) return false;
+        if (maxPrice && w.min_price_egp > maxPrice) return false;
         if (!term) return true;
-        return (p.name + ' ' + (c ? c.name : '') + ' ' + p.area + ' ' + p.city + ' ' + p.tags.join(' ')).indexOf(term) > -1;
+        return (w.full_name + ' ' + w.craft.name_ar + ' ' + (w.area || '') + ' ' + (w.governorate || '') + ' ' + (w.headline || '')).indexOf(term) > -1;
       });
-      if (sort === 'rate') list.sort(function (a, b) { return b.rate - a.rate; });
-      if (sort === 'price') list.sort(function (a, b) { return a.from - b.from; });
-      if (sort === 'jobs') list.sort(function (a, b) { return b.jobs - a.jobs; });
+      if (sort === 'rate') list = list.slice().sort(function (a, b) { return b.rating - a.rating; });
+      if (sort === 'price') list = list.slice().sort(function (a, b) { return a.min_price_egp - b.min_price_egp; });
+      if (sort === 'jobs') list = list.slice().sort(function (a, b) { return b.jobs_done - a.jobs_done; });
 
       grid.textContent = '';
       count.textContent = 'متاح ' + arNum(list.length) + ' فني';
       if (!list.length) {
-        var e = el('div', 'panel empty');
-        var b = el('div', 'ico-badge'); b.appendChild(icon('search'));
-        e.appendChild(b);
-        e.appendChild(el('h3', null, 'مفيش فني بالمواصفات دي'));
-        e.appendChild(el('p', null, 'جرّب تشيل بعض الفلاتر أو توسّع النطاق السعري.'));
+        var e = emptyState('search', 'مفيش فني بالمواصفات دي', 'جرّب تشيل بعض الفلاتر أو توسّع النطاق السعري.');
         var reset = el('button', 'btn btn-primary', 'امسح الفلاتر');
         reset.type = 'button';
         reset.addEventListener('click', function () {
-          q.value = ''; craftSel.value = ''; if (areaSel) areaSel.value = '';
-          if (rateSel) rateSel.value = ''; if (priceSel) priceSel.value = '';
+          q.value = ''; craftSel.value = ''; areaSel.value = ''; rateSel.value = ''; priceSel.value = '';
           render();
         });
         e.appendChild(reset);
         grid.appendChild(e); return;
       }
-      list.forEach(function (p) {
-        var c = craftOf(p.craft);
+      list.forEach(function (w) {
         var card = el('article', 'pro-card');
         var top = el('div', 'pro-card-top');
-        var av = el('div', 'avatar ' + p.color, initials(p.name));
-        var badge = el('span', 'badge'); badge.appendChild(icon('check')); av.appendChild(badge);
+        var av = el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name));
+        if (w.is_available) { var bg = el('span', 'badge'); bg.appendChild(icon('check')); av.appendChild(bg); }
         var meta = el('div', 'pro-meta');
-        meta.appendChild(el('strong', null, p.name));
-        meta.appendChild(el('span', null, (c ? c.name : '') + ' · ' + p.area + '، ' + p.city));
+        meta.appendChild(el('strong', null, w.full_name));
+        meta.appendChild(el('span', null, w.craft.name_ar + ' · ' + (w.area || '') + (w.governorate ? '، ' + w.governorate : '')));
         var rate = el('span', 'rate');
         rate.appendChild(icon('star'));
-        rate.appendChild(el('span', null, arNum(p.rate)));
-        rate.appendChild(el('span', null, '(' + arNum(p.jobs) + ' شغلانة)'));
+        rate.appendChild(el('span', null, arNum(w.rating)));
+        rate.appendChild(el('span', null, '(' + arNum(w.rating_count) + ' تقييم)'));
         meta.appendChild(rate);
         top.appendChild(av); top.appendChild(meta);
         card.appendChild(top);
 
         var tags = el('div', 'pro-tags');
-        p.tags.forEach(function (t) { tags.appendChild(el('span', 'chip', t)); });
-        tags.appendChild(el('span', 'chip muted', 'خبرة ' + p.years + ' سنة'));
+        (w.services || []).slice(0, 3).forEach(function (s) { tags.appendChild(el('span', 'chip', s.title_ar)); });
+        if (!(w.services || []).length && w.headline) tags.appendChild(el('span', 'chip', w.headline));
+        tags.appendChild(el('span', 'chip muted', 'خبرة ' + arNum(w.years_experience) + ' سنة'));
         card.appendChild(tags);
 
         var foot = el('div', 'pro-foot');
-        var price = el('div', 'price', 'من ' + arNum(p.from) + ' ج.م');
+        var price = el('div', 'price', 'من ' + arNum(w.min_price_egp) + ' ج.م');
         price.appendChild(el('small', null, ' للزيارة'));
         var actions = el('div', 'order-actions');
         var details = el('a', 'btn btn-sm btn-navy', 'التفاصيل');
-        details.href = 'pro.html?id=' + encodeURIComponent(p.id);
+        details.href = 'pro.html?id=' + encodeURIComponent(w.id);
         var book = el('a', 'btn btn-sm btn-primary', 'احجز');
-        book.href = 'booking.html?pro=' + encodeURIComponent(p.id);
+        book.href = 'booking.html?worker=' + encodeURIComponent(w.id);
         actions.appendChild(details); actions.appendChild(book);
         foot.appendChild(price); foot.appendChild(actions);
         card.appendChild(foot);
@@ -985,208 +652,316 @@
       });
     }
     q.addEventListener('input', render);
-    [craftSel, areaSel, rateSel, priceSel, sortSel].forEach(function (s) { if (s) s.addEventListener('change', render); });
-    if (param('craft')) craftSel.value = param('craft');
-    if (param('area') && areaSel) areaSel.value = param('area');
-    render();
+    [craftSel, areaSel, rateSel, priceSel, sortSel].forEach(function (s) { s.addEventListener('change', render); });
   };
 
-  /* ---- pro profile + معرض شغل ومواعيد ---- */
+  /* pro profile */
   PAGES.pro = function () {
     var host = $('#proProfile');
     if (!host) return;
-    var p = proById(param('id'));
-    if (!p) {
-      var e = el('div', 'panel empty');
-      var b = el('div', 'ico-badge'); b.appendChild(icon('alert'));
-      e.appendChild(b);
-      e.appendChild(el('h3', null, 'الفني مش موجود'));
-      e.appendChild(el('p', null, 'يمكن اللينك قديم. ارجع لقايمة الفنيين واختار من هناك.'));
-      var back = el('a', 'btn btn-primary', 'كل الفنيين'); back.href = 'pros.html';
-      e.appendChild(back); host.appendChild(e); return;
-    }
-    var c = craftOf(p.craft);
-    host.innerHTML = '';
-    var hero = el('div', 'profile-hero');
-    var av = el('div', 'avatar ' + p.color, initials(p.name));
-    var badge = el('span', 'badge'); badge.appendChild(icon('check')); av.appendChild(badge);
-    hero.appendChild(av);
-    var info = el('div');
-    info.appendChild(el('h1', null, p.name));
-    var sub = el('div', 'sub');
-    var s1 = el('span'); s1.appendChild(icon('wrench')); s1.appendChild(el('span', null, c ? c.name : '')); sub.appendChild(s1);
-    var s2 = el('span'); s2.appendChild(icon('pin')); s2.appendChild(el('span', null, p.area + '، ' + p.city)); sub.appendChild(s2);
-    var s3 = el('span'); s3.appendChild(icon('shield')); s3.appendChild(el('span', null, 'هوية متحقق منها')); sub.appendChild(s3);
-    info.appendChild(sub);
-    hero.appendChild(info);
-    var cta = el('div', 'form-actions');
-    var bookBtn = el('a', 'btn btn-primary', 'احجز مع ' + p.name.split(' ')[0]);
-    bookBtn.href = 'booking.html?pro=' + encodeURIComponent(p.id);
-    var wa = el('a', 'btn btn-white', 'كلمه على واتساب');
-    wa.href = 'https://wa.me/201145237482';
-    wa.target = '_blank'; wa.rel = 'noopener';
-    cta.appendChild(bookBtn); cta.appendChild(wa);
-    hero.appendChild(cta);
-    host.appendChild(hero);
-
-    var stats = el('div', 'stat-row');
-    [[arNum(p.rate), 'التقييم'], [arNum(p.jobs), 'شغلانة مكتملة'], [arNum(p.years) + ' سنة', 'خبرة']].forEach(function (s) {
-      var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); stats.appendChild(d);
-    });
-    host.appendChild(stats);
-
-    var two = el('div', 'two-col');
-    var left = el('div', 'panel');
-    var lh = el('div', 'panel-head');
-    var lb = el('div', 'ico-badge'); lb.appendChild(icon('info')); lh.appendChild(lb);
-    lh.appendChild(el('h2', null, 'نبذة')); left.appendChild(lh);
-    left.appendChild(el('p', null, p.about));
-    var ul = el('ul', 'list-plain');
-    ['شغل بضمان على الإصلاح', 'بيوصل بمعداته وأدواته', 'أسعار معلنة قبل البدء'].forEach(function (t) {
-      var li = el('li'); li.appendChild(icon('check')); li.appendChild(el('span', null, t)); ul.appendChild(li);
-    });
-    left.appendChild(ul);
-
-    /* معرض شغل */
-    var gh = el('div', 'panel-head'); gh.style.marginTop = '18px';
-    var gb = el('div', 'ico-badge'); gb.appendChild(icon('grid')); gh.appendChild(gb);
-    gh.appendChild(el('h2', null, 'نماذج من شغله')); left.appendChild(gh);
-    var gal = el('div', 'gallery');
-    (p.tags || []).forEach(function (t, i) {
-      var tile = el('figure', 'work-tile t' + ((i % 3) + 1));
-      var ic = el('div', 'wt-ico'); ic.appendChild(icon(c ? c.icon : 'wrench')); tile.appendChild(ic);
-      tile.appendChild(el('figcaption', null, t));
-      gal.appendChild(tile);
-    });
-    left.appendChild(gal);
-
-    var revHead = el('div', 'panel-head'); revHead.style.marginTop = '18px';
-    var rb = el('div', 'ico-badge'); rb.appendChild(icon('star')); revHead.appendChild(rb);
-    revHead.appendChild(el('h2', null, 'تقييمات العملاء')); left.appendChild(revHead);
-    [['سارة م.', '5', 'جه في الميعاد بالظبط وشغل نضيف، والسعر زي ما اتفقنا.'],
-     ['محمد ع.', '4.8', 'شاطر وبيفهم بسرعة، بس اتأخر نص ساعة.'],
-     ['هالة ر.', '5', 'أول مرة أحجز من الموقع، التجربة كانت سهلة.']
-    ].forEach(function (r) {
-      var rv = el('div', 'review');
-      var rh = el('div', 'review-head');
-      rh.appendChild(el('b', null, r[0]));
-      var rt = el('span', 'rate'); rt.appendChild(icon('star')); rt.appendChild(el('span', null, r[1])); rh.appendChild(rt);
-      rv.appendChild(rh);
-      rv.appendChild(el('p', null, r[2]));
-      left.appendChild(rv);
-    });
-
-    var right = el('div', 'panel summary');
-    var sh = el('div', 'panel-head');
-    var sb = el('div', 'ico-badge'); sb.appendChild(icon('card')); sh.appendChild(sb);
-    sh.appendChild(el('h2', null, 'السعر')); right.appendChild(sh);
-    var r1 = el('div', 'sum-row'); r1.appendChild(el('span', null, 'سعر الزيارة')); r1.appendChild(el('b', null, p.from + ' ج.م')); right.appendChild(r1);
-    var r2 = el('div', 'sum-row'); r2.appendChild(el('span', null, 'الدفع')); r2.appendChild(el('span', null, 'كاش بعد إتمام الشغل')); right.appendChild(r2);
-    var r3 = el('div', 'sum-row'); r3.appendChild(el('span', null, 'الإلغاء')); r3.appendChild(el('span', null, 'مجاني قبل ٣ ساعات')); right.appendChild(r3);
-
-    var ah = el('div', 'panel-head'); ah.style.marginTop = '16px';
-    var ab = el('div', 'ico-badge'); ab.appendChild(icon('calendar')); ah.appendChild(ab);
-    ah.appendChild(el('h2', null, 'مواعيد متاحة')); right.appendChild(ah);
-    var slotList = el('div', 'avail-list');
-    [['النهاردة', ['05:00 م', '07:00 م']], ['بكرة', ['09:00 ص', '11:00 ص', '01:00 م']], ['بعده', ['03:00 م', '05:00 م']]].forEach(function (row) {
-      var line = el('div', 'avail-row');
-      line.appendChild(el('b', null, row[0]));
-      var chips = el('div', 'avail-chips');
-      row[1].forEach(function (t) {
-        var a = el('a', 'chip slot-link', t);
-        a.href = 'booking.html?pro=' + encodeURIComponent(p.id);
-        chips.appendChild(a);
+    host.appendChild(loadingState('بنحمّل بيانات الفني…'));
+    getWorker(param('id')).then(function (w) {
+      host.innerHTML = '';
+      var hero = el('div', 'profile-hero');
+      var av = el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name));
+      var badge = el('span', 'badge'); badge.appendChild(icon('check')); av.appendChild(badge);
+      hero.appendChild(av);
+      var info = el('div');
+      info.appendChild(el('h1', null, w.full_name));
+      var sub = el('div', 'sub');
+      [['wrench', w.craft.name_ar], ['pin', (w.area || '') + (w.governorate ? '، ' + w.governorate : '')], ['shield', 'هوية متحققة']].forEach(function (row) {
+        var s = el('span'); s.appendChild(icon(row[0])); s.appendChild(el('span', null, row[1])); sub.appendChild(s);
       });
-      line.appendChild(chips);
-      slotList.appendChild(line);
-    });
-    right.appendChild(slotList);
+      info.appendChild(sub);
+      if (w.headline) info.appendChild(el('p', null, w.headline));
+      hero.appendChild(info);
+      var cta = el('div', 'form-actions');
+      var bookBtn = el('a', 'btn btn-primary', 'احجز مع ' + String(w.full_name).split(' ')[0]);
+      bookBtn.href = 'booking.html?worker=' + encodeURIComponent(w.id);
+      var wa = el('a', 'btn btn-white', 'كلمه على واتساب');
+      wa.href = 'https://wa.me/201145237482'; wa.target = '_blank'; wa.rel = 'noopener';
+      cta.appendChild(bookBtn); cta.appendChild(wa);
+      hero.appendChild(cta);
+      host.appendChild(hero);
 
-    var bb = el('a', 'btn btn-primary btn-block', 'احجز الميعاد');
-    bb.href = 'booking.html?pro=' + encodeURIComponent(p.id);
-    right.appendChild(bb);
-    two.appendChild(left); two.appendChild(right);
-    host.appendChild(two);
+      var stats = el('div', 'stat-row');
+      [[arNum(w.rating), 'التقييم'], [arNum(w.jobs_done), 'شغلانة مكتملة'], [arNum(w.years_experience) + ' سنة', 'خبرة']].forEach(function (s) {
+        var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); stats.appendChild(d);
+      });
+      host.appendChild(stats);
+
+      var two = el('div', 'two-col');
+      var left = el('div', 'panel');
+      var lh = el('div', 'panel-head');
+      var lb = el('div', 'ico-badge'); lb.appendChild(icon('info')); lh.appendChild(lb);
+      lh.appendChild(el('h2', null, 'نبذة')); left.appendChild(lh);
+      left.appendChild(el('p', null, w.bio || '—'));
+
+      if ((w.services || []).length) {
+        var sh = el('div', 'panel-head'); sh.style.marginTop = '16px';
+        var sb = el('div', 'ico-badge'); sb.appendChild(icon('card')); sh.appendChild(sb);
+        sh.appendChild(el('h2', null, 'خدماته وأسعارها')); left.appendChild(sh);
+        var ul = el('ul', 'list-plain');
+        w.services.forEach(function (s) {
+          var li = el('li');
+          li.appendChild(icon('check'));
+          li.appendChild(el('span', null, s.title_ar + ' — ' + arNum(s.price_egp) + ' ج.م'));
+          ul.appendChild(li);
+        });
+        left.appendChild(ul);
+      }
+
+      if ((w.portfolio || []).length) {
+        var gh = el('div', 'panel-head'); gh.style.marginTop = '18px';
+        var gb = el('div', 'ico-badge'); gb.appendChild(icon('grid')); gh.appendChild(gb);
+        gh.appendChild(el('h2', null, 'نماذج من شغله')); left.appendChild(gh);
+        var gal = el('div', 'gallery');
+        w.portfolio.forEach(function (item, i) {
+          var tile = el('figure', 'work-tile t' + ((i % 3) + 1));
+          var ic = el('div', 'wt-ico'); ic.appendChild(icon(w.craft.icon || 'wrench')); tile.appendChild(ic);
+          tile.appendChild(el('figcaption', null, item.caption || 'شغل منفذ'));
+          gal.appendChild(tile);
+        });
+        left.appendChild(gal);
+      }
+
+      if ((w.reviews || []).length) {
+        var rh2 = el('div', 'panel-head'); rh2.style.marginTop = '18px';
+        var rb = el('div', 'ico-badge'); rb.appendChild(icon('star')); rh2.appendChild(rb);
+        rh2.appendChild(el('h2', null, 'تقييمات العملاء')); left.appendChild(rh2);
+        w.reviews.forEach(function (r) {
+          var rv = el('div', 'review');
+          var head = el('div', 'review-head');
+          head.appendChild(el('b', null, r.customer_name || 'عميل'));
+          var rt = el('span', 'rate'); rt.appendChild(icon('star')); rt.appendChild(el('span', null, arNum(r.rating))); head.appendChild(rt);
+          rv.appendChild(head);
+          if (r.comment) rv.appendChild(el('p', null, r.comment));
+          left.appendChild(rv);
+        });
+      }
+
+      var right = el('div', 'panel summary');
+      var ph = el('div', 'panel-head');
+      var pb = el('div', 'ico-badge'); pb.appendChild(icon('card')); ph.appendChild(pb);
+      ph.appendChild(el('h2', null, 'السعر')); right.appendChild(ph);
+      var r1 = el('div', 'sum-row'); r1.appendChild(el('span', null, 'سعر الزيارة')); r1.appendChild(el('b', null, arNum(w.min_price_egp) + ' ج.م')); right.appendChild(r1);
+      var r2 = el('div', 'sum-row'); r2.appendChild(el('span', null, 'الدفع')); r2.appendChild(el('span', null, 'كاش بعد إتمام الشغل')); right.appendChild(r2);
+      var r3 = el('div', 'sum-row'); r3.appendChild(el('span', null, 'الإلغاء')); r3.appendChild(el('span', null, 'مجاني قبل ٣ ساعات')); right.appendChild(r3);
+
+      if ((w.availability || []).length) {
+        var ah = el('div', 'panel-head'); ah.style.marginTop = '16px';
+        var ab = el('div', 'ico-badge'); ab.appendChild(icon('calendar')); ah.appendChild(ab);
+        ah.appendChild(el('h2', null, 'مواعيد العمل')); right.appendChild(ah);
+        var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        var al = el('div', 'avail-list');
+        w.availability.forEach(function (a) {
+          var line = el('div', 'avail-row');
+          line.appendChild(el('b', null, days[a.weekday] || ''));
+          line.appendChild(el('span', null, a.start_time + ' — ' + a.end_time));
+          al.appendChild(line);
+        });
+        right.appendChild(al);
+      }
+
+      var bb = el('a', 'btn btn-primary btn-block', 'احجز الميعاد');
+      bb.href = 'booking.html?worker=' + encodeURIComponent(w.id);
+      right.appendChild(bb);
+      two.appendChild(left); two.appendChild(right);
+      host.appendChild(two);
+    }).catch(function (err) {
+      host.innerHTML = '';
+      host.appendChild(emptyState('alert', 'الفني مش موجود', 'يمكن اللينك قديم أو الفني مش متاح حالياً.', 'كل الفنيين', 'pros.html'));
+      fail(err);
+    });
   };
 
-  /* ---- orders + timeline + rating ---- */
+  /* booking */
+  PAGES.booking = function () {
+    var form = $('#bookingForm');
+    if (!form) return;
+    var craftSel = $('#bkCraft'), workerSel = $('#bkPro'), dateWrap = $('#bkDays'), slotWrap = $('#bkSlots'),
+        priceOut = $('#bkPrice'), sumCraft = $('#sumCraft'), sumPro = $('#sumPro'), sumDate = $('#sumDate'), sumSlot = $('#sumSlot');
+    var state = { date: '', slot: '' }, workers = [];
+
+    getCrafts().then(function (crafts) {
+      crafts.forEach(function (c) { var o = el('option', null, c.name_ar); o.value = c.slug; craftSel.appendChild(o); });
+      return getWorkers({});
+    }).then(function (list) {
+      workers = list;
+      fillWorkers('');
+      if (param('worker')) {
+        workerSel.value = param('worker');
+        var w = workers.filter(function (x) { return x.id === param('worker'); })[0];
+        if (w) craftSel.value = w.craft.slug;
+      } else if (param('craft')) craftSel.value = param('craft');
+      sync();
+    }).catch(function (err) { fail(err); });
+
+    function fillWorkers(slug) {
+      var keep = workerSel.value;
+      workerSel.textContent = '';
+      var any = el('option', null, 'أي فني متاح'); any.value = ''; workerSel.appendChild(any);
+      workers.filter(function (w) { return !slug || w.craft.slug === slug; }).forEach(function (w) {
+        var o = el('option', null, w.full_name + ' — ' + w.craft.name_ar);
+        o.value = w.id; workerSel.appendChild(o);
+      });
+      if (keep) workerSel.value = keep;
+    }
+    function chosen() { return workers.filter(function (w) { return w.id === workerSel.value; })[0] || null; }
+    function days() {
+      dateWrap.textContent = '';
+      var names = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(); d.setDate(d.getDate() + i);
+        var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+        var b = el('button', 'day'); b.type = 'button';
+        b.setAttribute('aria-pressed', state.date === iso ? 'true' : 'false');
+        b.appendChild(el('b', null, i === 0 ? 'النهاردة' : i === 1 ? 'بكرة' : names[d.getDay()]));
+        b.appendChild(el('span', null, d.getDate() + '/' + (d.getMonth() + 1)));
+        (function (iso, btn) {
+          btn.addEventListener('click', function () {
+            state.date = iso;
+            $$('.day', dateWrap).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            btn.setAttribute('aria-pressed', 'true');
+            setError(dateWrap, ''); sync();
+          });
+        })(iso, b);
+        dateWrap.appendChild(b);
+      }
+    }
+    function slots() {
+      slotWrap.textContent = '';
+      ['09:00-11:00', '11:00-13:00', '13:00-15:00', '15:00-17:00', '17:00-19:00', '19:00-21:00'].forEach(function (s) {
+        var b = el('button', 'slot', s.replace('-', ' — ')); b.type = 'button';
+        b.setAttribute('aria-pressed', state.slot === s ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          state.slot = s;
+          $$('.slot', slotWrap).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+          b.setAttribute('aria-pressed', 'true');
+          setError(slotWrap, ''); sync();
+        });
+        slotWrap.appendChild(b);
+      });
+    }
+    function sync() {
+      var w = chosen();
+      var c = null;
+      for (var i = 0; i < craftSel.options.length; i++) if (craftSel.options[i].value === craftSel.value) c = craftSel.options[i].textContent;
+      sumCraft.textContent = c || '—';
+      sumPro.textContent = w ? w.full_name : 'أي فني متاح';
+      sumDate.textContent = state.date || '—';
+      sumSlot.textContent = state.slot ? state.slot.replace('-', ' — ') : '—';
+      priceOut.textContent = arNum(w ? w.min_price_egp : 0) + ' ج.م';
+    }
+    craftSel.addEventListener('change', function () { fillWorkers(craftSel.value); sync(); });
+    workerSel.addEventListener('change', function () {
+      var w = chosen(); if (w) craftSel.value = w.craft.slug;
+      sync();
+    });
+    days(); slots(); sync(); bindLiveClear(form);
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!requireAuth('booking.html' + location.search)) return;
+      var addr = $('#bkAddress'), notes = $('#bkNotes'), ok = true;
+      if (!state.date) { setError(dateWrap, 'اختار اليوم'); ok = false; }
+      if (!state.slot) { setError(slotWrap, 'اختار الميعاد'); ok = false; }
+      if (addr.value.trim().length < 8) { setError(addr, 'اكتب العنوان بالتفصيل (شارع، رقم عمارة، دور)'); ok = false; }
+      var w = chosen();
+      if (!w) { toast('اختار الفني الأول', 'error'); ok = false; }
+      if (!ok) { toast('كمّل البيانات الناقصة', 'error'); return; }
+      var done = busy($('#bkSubmit'), 'بنحجز…');
+      createBooking({
+        worker_id: w.id, address_text: addr.value.trim(), scheduled_date: state.date,
+        scheduled_slot: state.slot, description: notes.value.trim()
+      }).then(function (b) {
+        toast('تم استلام طلبك ' + b.code);
+        setTimeout(function () { go('orders.html?new=' + encodeURIComponent(b.code)); }, 500);
+      }).catch(function (err) {
+        done(); fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
+      });
+    });
+  };
+
+  /* orders */
   PAGES.orders = function () {
     var host = $('#ordersList');
     if (!host) return;
     if (!requireAuth('orders.html')) return;
-    var list = myOrders();
-    host.textContent = '';
-    if (!list.length) {
-      var e = el('div', 'panel empty');
-      var b = el('div', 'ico-badge'); b.appendChild(icon('list'));
-      e.appendChild(b);
-      e.appendChild(el('h3', null, 'مفيش طلبات لسه'));
-      e.appendChild(el('p', null, 'اختار الخدمة اللي محتاجها واحجز فني، وطلبك هيظهر هنا مع حالته.'));
-      var cta = el('a', 'btn btn-primary', 'اطلب صنايعي'); cta.href = 'pros.html';
-      e.appendChild(cta); host.appendChild(e); return;
-    }
-    list.forEach(function (o) {
-      var c = craftOf(o.craft);
+    host.appendChild(loadingState('بنجيب طلباتك…'));
+    getBookings().then(function (list) {
+      host.textContent = '';
+      if (!list.length) {
+        host.appendChild(emptyState('list', 'مفيش طلبات لسه', 'اختار الخدمة اللي محتاجها واحجز فني، وطلبك هيظهر هنا مع حالته.', 'اطلب صنايعي', 'pros.html'));
+        return;
+      }
+      list.forEach(function (b) { host.appendChild(orderCard(b)); });
+      if (param('new')) toast('تم تسجيل الطلب ' + param('new') + ' — هنتواصل معاك لتأكيد الميعاد');
+    }).catch(function (err) {
+      host.textContent = '';
+      host.appendChild(emptyState('alert', 'مقدرناش نجيب طلباتك', 'في مشكلة في الاتصال. جرّب تاني.', 'حاول تاني', 'orders.html'));
+      fail(err);
+    });
+
+    function orderCard(b) {
       var card = el('article', 'order-card');
       var top = el('div', 'order-top');
-      var ib = el('div', 'ico-badge'); ib.appendChild(icon(c ? c.icon : 'wrench'));
+      var ib = el('div', 'ico-badge'); ib.appendChild(icon((b.worker && b.worker.craft && b.worker.craft.icon) || 'wrench'));
       top.appendChild(ib);
       var title = el('div', 'order-title');
-      title.appendChild(el('b', null, (c ? c.name : 'خدمة') + ' — ' + o.id));
-      title.appendChild(el('span', null, 'اتعمل في ' + new Date(o.createdAt).toLocaleDateString('ar-EG')));
+      var cname = (b.worker && b.worker.craft && b.worker.craft.name_ar) || 'خدمة';
+      title.appendChild(el('b', null, cname + ' — ' + b.code));
+      title.appendChild(el('span', null, 'اتعمل في ' + new Date(b.created_at).toLocaleDateString('ar-EG')));
       top.appendChild(title);
-      var st = el('span', 'status' + (o.status === 'ملغي' ? ' muted' : (o.status === 'مكتمل' ? ' ok' : '')), o.status);
-      top.appendChild(st);
+      var st = STATUS[b.status] || { label: b.status, cls: '' };
+      top.appendChild(el('span', 'status' + st.cls, st.label));
       card.appendChild(top);
 
-      /* timeline */
-      var idx = STATUS_FLOW.indexOf(o.status);
+      var idx = FLOW.indexOf(b.status);
       var tl = el('ol', 'timeline');
-      STATUS_FLOW.forEach(function (s, i) {
-        var li = el('li', i <= idx ? 'done' : '');
-        var dot = el('span', 'dot'); dot.appendChild(icon(i <= idx ? 'check' : 'clock'));
-        li.appendChild(dot);
-        li.appendChild(el('span', 'tl-label', s));
+      FLOW.forEach(function (s, i) {
+        var li = el('li', i <= idx && b.status !== 'cancelled' ? 'done' : '');
+        var dot = el('span', 'dot'); dot.appendChild(icon(i <= idx && b.status !== 'cancelled' ? 'check' : 'clock'));
+        li.appendChild(dot); li.appendChild(el('span', 'tl-label', STATUS[s].label));
         tl.appendChild(li);
       });
-      if (o.status === 'ملغي') {
+      if (b.status === 'cancelled') {
         var cl = el('li', 'cancel');
         var cd = el('span', 'dot'); cd.appendChild(icon('x')); cl.appendChild(cd);
-        cl.appendChild(el('span', 'tl-label', 'ملغي'));
-        tl.appendChild(cl);
+        cl.appendChild(el('span', 'tl-label', 'ملغي')); tl.appendChild(cl);
       }
       card.appendChild(tl);
 
       var rows = el('dl', 'order-rows');
-      [['الفني', o.proName || 'أي فني متاح'], ['الميعاد', o.date + ' — ' + o.slot],
-       ['العنوان', o.address], ['السعر', o.price + ' ج.م']].forEach(function (r) {
+      [['الفني', (b.worker && b.worker.full_name) || 'أي فني متاح'],
+       ['الميعاد', b.scheduled_date + ' — ' + String(b.scheduled_slot).replace('-', ' — ')],
+       ['العنوان', b.address || '—'],
+       ['السعر', arNum(b.price_egp) + ' ج.م']].forEach(function (r) {
         var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); rows.appendChild(d);
       });
       card.appendChild(rows);
 
-      if (o.rating) {
-        var done = el('div', 'rating-done');
-        done.appendChild(el('span', null, 'تقييمك:'));
-        var rr = el('span', 'rate'); rr.appendChild(icon('star')); rr.appendChild(el('span', null, String(o.rating))); done.appendChild(rr);
-        card.appendChild(done);
+      if (b.review) {
+        var doneRow = el('div', 'rating-done');
+        doneRow.appendChild(el('span', null, 'تقييمك:'));
+        var rr = el('span', 'rate'); rr.appendChild(icon('star')); rr.appendChild(el('span', null, arNum(b.review.rating))); doneRow.appendChild(rr);
+        card.appendChild(doneRow);
       }
 
       var acts = el('div', 'order-actions');
       var again = el('a', 'btn btn-sm btn-navy', 'احجز تاني');
-      again.href = 'booking.html?pro=' + encodeURIComponent(o.proId || '');
+      again.href = 'booking.html?worker=' + encodeURIComponent((b.worker && b.worker.id) || '');
       acts.appendChild(again);
-      if (o.status === 'مكتمل' && !o.rating) {
+      if (b.status === 'done' && !b.review) {
         var rateBtn = el('button', 'btn btn-sm btn-primary', 'قيّم الشغل');
         rateBtn.type = 'button';
         rateBtn.addEventListener('click', function () {
-          var box = el('div', 'rate-box');
-          var stars = 0;
+          var box = el('div', 'rate-box'), stars = 0;
           var row = el('div', 'stars');
           for (var i = 1; i <= 5; i++) {
             (function (i) {
-              var s = el('button', 'star-btn');
-              s.type = 'button'; s.setAttribute('aria-label', i + ' من ٥');
-              s.appendChild(icon('star'));
+              var s = el('button', 'star-btn'); s.type = 'button';
+              s.setAttribute('aria-label', i + ' من ٥'); s.appendChild(icon('star'));
               s.addEventListener('click', function () {
                 stars = i;
                 $$('.star-btn', row).forEach(function (x, k) { x.classList.toggle('on', k < i); });
@@ -1194,45 +969,74 @@
               row.appendChild(s);
             })(i);
           }
-          var note = el('textarea', 'textarea');
-          note.placeholder = 'اكتب رأيك في الشغل (اختياري)';
-          var save = el('button', 'btn btn-sm btn-primary', 'حفظ التقييم');
-          save.type = 'button';
+          var note = el('textarea', 'textarea'); note.placeholder = 'اكتب رأيك في الشغل (اختياري)';
+          var save = el('button', 'btn btn-sm btn-primary', 'حفظ التقييم'); save.type = 'button';
           save.addEventListener('click', function () {
             if (!stars) { toast('اختار عدد النجوم الأول', 'error'); return; }
-            rateOrder(o.id, stars, note.value).then(function () { toast('شكراً على تقييمك'); PAGES.orders(); });
+            var done = busy(save, 'بنحفظ…');
+            reviewBooking(b.id, stars, note.value).then(function () { toast('شكراً على تقييمك'); PAGES.orders(); })
+              .catch(function (err) { done(); fail(err); });
           });
           box.appendChild(row); box.appendChild(note); box.appendChild(save);
-          card.appendChild(box);
-          rateBtn.remove();
+          card.appendChild(box); rateBtn.remove();
         });
         acts.appendChild(rateBtn);
       }
-      if (o.status !== 'ملغي' && o.status !== 'مكتمل') {
+      if (b.status === 'waiting' || b.status === 'accepted') {
         var cancel = el('button', 'btn btn-sm btn-ghost-hero', 'إلغاء الطلب');
         cancel.type = 'button';
         cancel.addEventListener('click', function () {
-          cancel.disabled = true;
-          cancelOrder(o.id).then(function () { toast('تم إلغاء الطلب ' + o.id); PAGES.orders(); })
-            .catch(function (err) { cancel.disabled = false; toast(String(err), 'error'); });
+          var done = busy(cancel, 'بنلغي…');
+          setBookingStatus(b.id, 'cancelled').then(function () { toast('تم إلغاء الطلب ' + b.code); PAGES.orders(); })
+            .catch(function (err) { done(); fail(err); });
         });
         acts.appendChild(cancel);
       }
       card.appendChild(acts);
-      host.appendChild(card);
-    });
-    if (param('new')) toast('تم تسجيل الطلب ' + param('new') + ' — هنتواصل معاك لتأكيد الميعاد');
+      return card;
+    }
   };
 
-  /* ---- admin ---- */
-  PAGES.admin = function () {
-    var host = $('#adminPanel');
-    if (!host) return;
-    var u = currentUser();
-    if (!u) { go('login.html?next=admin.html'); return; }
-    var tabPros = $('#tabPros'), tabOrders = $('#tabOrders'),
-        panePros = $('#panePros'), paneOrders = $('#paneOrders');
+  /* profile */
+  PAGES.profile = function () {
+    if (!requireAuth('profile.html')) return;
+    var nameOut = $('#pfName'), emailOut = $('#pfEmail'), phoneOut = $('#pfPhone'), cityOut = $('#pfCity'), av = $('#pfAvatar'), ordersCount = $('#pfOrders');
+    getMe().then(function (u) {
+      nameOut.textContent = u.full_name || '—';
+      emailOut.textContent = u.email || '—';
+      phoneOut.textContent = u.phone || '—';
+      cityOut.textContent = u.governorate || '—';
+      av.textContent = initials(u.full_name);
+      var fName = $('#pfNameInput'), fPhone = $('#pfPhoneInput'), fCity = $('#pfCityInput');
+      fName.value = u.full_name || ''; fPhone.value = u.phone || ''; fCity.value = u.governorate || '';
+    }).catch(function (err) { fail(err); });
+    getBookings().then(function (l) { ordersCount.textContent = arNum(l.length); }).catch(function () {});
 
+    var form = $('#profileForm');
+    if (form) {
+      bindLiveClear(form);
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var fName = $('#pfNameInput'), fPhone = $('#pfPhoneInput'), fCity = $('#pfCityInput'), ok = true;
+        if (fName.value.trim().length < 3) { setError(fName, 'اكتب اسمك بالكامل'); ok = false; }
+        if (fPhone.value && !validPhone(fPhone.value)) { setError(fPhone, 'رقم موبايل مصري صحيح'); ok = false; }
+        if (!fCity.value.trim()) { setError(fCity, 'اكتب المحافظة'); ok = false; }
+        if (!ok) return;
+        var done = busy(form.querySelector('button[type=submit]'), 'بنحفظ…');
+        patchMe({ full_name: fName.value.trim(), phone: fPhone.value.replace(/[\s-]/g, ''), governorate: fCity.value.trim() })
+          .then(function () { toast('تم حفظ بياناتك'); setTimeout(function () { location.reload(); }, 600); })
+          .catch(function (err) { done(); fail(err); });
+      });
+    }
+    var out = $('#logoutBtn');
+    if (out) out.addEventListener('click', logout);
+  };
+
+  /* admin */
+  PAGES.admin = function () {
+    if (!requireAuth('admin.html')) return;
+    var tabPros = $('#tabPros'), tabOrders = $('#tabOrders'), panePros = $('#panePros'), paneOrders = $('#paneOrders');
+    var summary = $('#adminSummary');
     function tabs(which) {
       var onPros = which === 'pros';
       tabPros.setAttribute('aria-selected', onPros ? 'true' : 'false');
@@ -1242,163 +1046,108 @@
     tabPros.addEventListener('click', function () { tabs('pros'); });
     tabOrders.addEventListener('click', function () { tabs('orders'); });
 
+    adminOverview().then(function (o) {
+      if (!summary) return;
+      summary.textContent = '';
+      [[arNum(o.bookings), 'حجز'], [arNum(o.workers), 'فني'], [arNum(o.customers), 'عميل'], [arNum(o.pending_bookings), 'بانتظار التأكيد']].forEach(function (s) {
+        var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); summary.appendChild(d);
+      });
+    }).catch(function () {});
+
     function renderPros() {
-      var list = prosList();
-      panePros.textContent = '';
-      var bar = el('div', 'admin-bar');
-      bar.appendChild(el('h2', null, 'الفنيين (' + list.length + ')'));
-      var add = el('button', 'btn btn-sm btn-primary', 'إضافة فني');
-      add.type = 'button';
-      add.addEventListener('click', function () { editPro(null); });
-      bar.appendChild(add);
-      panePros.appendChild(bar);
-
-      var table = el('div', 'admin-table');
-      list.forEach(function (p) {
-        var row = el('div', 'admin-row');
-        var who = el('div', 'admin-who');
-        who.appendChild(el('div', 'avatar ' + p.color, initials(p.name)));
-        var t = el('div');
-        t.appendChild(el('b', null, p.name));
-        var c = craftOf(p.craft);
-        t.appendChild(el('span', null, (c ? c.name : '') + ' · ' + p.area + ' · من ' + p.from + ' ج.م'));
-        who.appendChild(t);
-        row.appendChild(who);
-        var acts = el('div', 'order-actions');
-        var ed = el('button', 'btn btn-sm btn-navy', 'تعديل');
-        ed.type = 'button';
-        ed.addEventListener('click', function () { editPro(p); });
-        var del = el('button', 'btn btn-sm btn-ghost-hero', 'حذف');
-        del.type = 'button';
-        del.addEventListener('click', function () {
-          del.disabled = true;
-          deletePro(p.id).then(function () { toast('تم حذف ' + p.name); renderPros(); });
+      panePros.appendChild(loadingState('بنجيب الفنيين…'));
+      adminWorkers().then(function (list) {
+        panePros.textContent = '';
+        var bar = el('div', 'admin-bar');
+        bar.appendChild(el('h2', null, 'الفنيين (' + arNum(list.length) + ')'));
+        panePros.appendChild(bar);
+        if (!list.length) { panePros.appendChild(emptyState('user', 'مفيش فنيين', 'لسه مفيش فنيين مسجلين على المنصة.')); return; }
+        var table = el('div', 'admin-table');
+        list.forEach(function (w) {
+          var row = el('div', 'admin-row');
+          var who = el('div', 'admin-who');
+          who.appendChild(el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name)));
+          var t = el('div');
+          t.appendChild(el('b', null, w.full_name));
+          t.appendChild(el('span', null, w.craft.name_ar + ' · ' + (w.area || w.governorate || '') + ' · من ' + arNum(w.min_price_egp) + ' ج.م'));
+          who.appendChild(t); row.appendChild(who);
+          var acts = el('div', 'order-actions');
+          var ver = el('button', 'btn btn-sm ' + (w.is_verified === false ? 'btn-navy' : 'btn-primary'), w.is_verified === false ? 'توثيق' : 'موثق');
+          ver.type = 'button';
+          ver.addEventListener('click', function () {
+            patchWorker(w.id, { is_verified: !(w.is_verified !== false) }).then(function () {
+              toast('اتحدثت حالة ' + w.full_name); renderPros();
+            }).catch(fail);
+          });
+          acts.appendChild(ver);
+          var avail = el('button', 'btn btn-sm btn-navy', w.is_available ? 'إيقاف مؤقت' : 'تفعيل');
+          avail.type = 'button';
+          avail.addEventListener('click', function () {
+            patchWorker(w.id, { is_available: !w.is_available }).then(function () { toast('اتحدثت الحالة'); renderPros(); }).catch(fail);
+          });
+          acts.appendChild(avail);
+          row.appendChild(acts);
+          table.appendChild(row);
         });
-        acts.appendChild(ed); acts.appendChild(del);
-        row.appendChild(acts);
-        table.appendChild(row);
+        panePros.appendChild(table);
+      }).catch(function (err) {
+        panePros.textContent = '';
+        panePros.appendChild(emptyState('alert', 'مقدرناش نجيب الفنيين', 'جرّب تاني.', 'حاول تاني', 'admin.html'));
+        fail(err);
       });
-      panePros.appendChild(table);
-    }
-
-    function editPro(p) {
-      var isNew = !p;
-      var d = p || { id: '', name: '', craft: 'plumb', city: 'القاهرة', area: '', rate: 4.8, jobs: 0, years: 1, from: 150, tags: [], about: '', color: 'c2' };
-      var form = el('form', 'panel');
-      var head = el('div', 'panel-head');
-      var hb = el('div', 'ico-badge'); hb.appendChild(icon(isNew ? 'edit' : 'edit')); head.appendChild(hb);
-      head.appendChild(el('h2', null, isNew ? 'فني جديد' : 'تعديل ' + d.name));
-      form.appendChild(head);
-
-      function field(label, input) {
-        var f = el('div', 'field');
-        var l = el('label', null, label);
-        f.appendChild(l); f.appendChild(input);
-        return f;
-      }
-      var nameI = el('input', 'input'); nameI.value = d.name; nameI.placeholder = 'اسم الفني';
-      var craftI = el('select', 'select');
-      CRAFTS.forEach(function (c) { var o = el('option', null, c.name); o.value = c.slug; craftI.appendChild(o); });
-      craftI.value = d.craft;
-      var areaI = el('input', 'input'); areaI.value = d.area; areaI.placeholder = 'المنطقة';
-      var cityI = el('input', 'input'); cityI.value = d.city; cityI.placeholder = 'المحافظة';
-      var rateI = el('input', 'input'); rateI.type = 'number'; rateI.step = '0.1'; rateI.min = '0'; rateI.max = '5'; rateI.value = d.rate;
-      var fromI = el('input', 'input'); fromI.type = 'number'; fromI.min = '0'; fromI.value = d.from;
-      var tagsI = el('input', 'input'); tagsI.value = (d.tags || []).join('، '); tagsI.placeholder = 'تسليك، سخانات، تسريب';
-      var aboutI = el('textarea', 'textarea'); aboutI.value = d.about;
-
-      var row1 = el('div', 'form-row two');
-      row1.appendChild(field('الاسم', nameI));
-      row1.appendChild(field('القسم', craftI));
-      form.appendChild(row1);
-      var row2 = el('div', 'form-row two');
-      row2.appendChild(field('المنطقة', areaI));
-      row2.appendChild(field('المحافظة', cityI));
-      form.appendChild(row2);
-      var row3 = el('div', 'form-row two');
-      row3.appendChild(field('التقييم', rateI));
-      row3.appendChild(field('سعر الزيارة (ج.م)', fromI));
-      form.appendChild(row3);
-      form.appendChild(field('وسوم (بينهم فاصلة)', tagsI));
-      form.appendChild(field('نبذة', aboutI));
-
-      var actions = el('div', 'form-actions split');
-      var save = el('button', 'btn btn-primary', 'حفظ');
-      save.type = 'submit';
-      var cancel = el('button', 'btn btn-ghost-hero', 'إلغاء');
-      cancel.type = 'button';
-      cancel.addEventListener('click', function () { form.remove(); });
-      actions.appendChild(save); actions.appendChild(cancel);
-      form.appendChild(actions);
-
-      form.addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        if (nameI.value.trim().length < 3) { toast('اسم الفني قصير', 'error'); nameI.focus(); return; }
-        if (!areaI.value.trim()) { toast('اكتب المنطقة', 'error'); areaI.focus(); return; }
-        var tags = tagsI.value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
-        savePro({
-          id: d.id, name: nameI.value.trim(), craft: craftI.value, city: cityI.value.trim(),
-          area: areaI.value.trim(), rate: parseFloat(rateI.value) || 0, jobs: d.jobs || 0,
-          years: d.years || 1, from: parseInt(fromI.value, 10) || 0, tags: tags,
-          about: aboutI.value.trim(), color: d.color || 'c2'
-        });
-        toast(isNew ? 'تمت إضافة الفني' : 'تم حفظ التعديل');
-        form.remove(); renderPros();
-      });
-      panePros.insertBefore(form, panePros.children[1] || null);
     }
 
     function renderOrders() {
-      paneOrders.textContent = '';
-      var list = allOrders();
-      var bar = el('div', 'admin-bar');
-      bar.appendChild(el('h2', null, 'الحجوزات (' + list.length + ')'));
-      paneOrders.appendChild(bar);
-      if (!list.length) {
-        var e = el('div', 'panel empty');
-        var b = el('div', 'ico-badge'); b.appendChild(icon('list'));
-        e.appendChild(b); e.appendChild(el('h3', null, 'مفيش حجوزات'));
-        e.appendChild(el('p', null, 'أول ما حد يحجز من الموقع، الطلب هيظهر هنا.'));
-        paneOrders.appendChild(e); return;
-      }
-      list.forEach(function (o) {
-        var card = el('article', 'order-card');
-        var top = el('div', 'order-top');
-        var c = craftOf(o.craft);
-        var ib = el('div', 'ico-badge'); ib.appendChild(icon(c ? c.icon : 'wrench'));
-        top.appendChild(ib);
-        var title = el('div', 'order-title');
-        title.appendChild(el('b', null, (c ? c.name : '') + ' — ' + o.id));
-        title.appendChild(el('span', null, o.date + ' — ' + o.slot));
-        top.appendChild(title);
-        var st = el('span', 'status' + (o.status === 'مكتمل' ? ' ok' : (o.status === 'ملغي' ? ' muted' : '')), o.status);
-        top.appendChild(st);
-        card.appendChild(top);
-        var rows = el('dl', 'order-rows');
-        [['الفني', o.proName || 'أي فني متاح'], ['العنوان', o.address], ['السعر', o.price + ' ج.م']].forEach(function (r) {
-          var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); rows.appendChild(d);
-        });
-        card.appendChild(rows);
-        var acts = el('div', 'order-actions');
-        STATUS_FLOW.concat(['ملغي']).forEach(function (s) {
-          var b = el('button', 'btn btn-sm ' + (s === o.status ? 'btn-primary' : 'btn-navy'), s);
-          b.type = 'button';
-          b.addEventListener('click', function () {
-            setOrderStatus(o.id, s).then(function () { toast('الطلب ' + o.id + ' بقى: ' + s); renderOrders(); });
+      paneOrders.appendChild(loadingState('بنجيب الحجوزات…'));
+      adminBookings().then(function (list) {
+        paneOrders.textContent = '';
+        var bar = el('div', 'admin-bar');
+        bar.appendChild(el('h2', null, 'الحجوزات (' + arNum(list.length) + ')'));
+        paneOrders.appendChild(bar);
+        if (!list.length) { paneOrders.appendChild(emptyState('list', 'مفيش حجوزات', 'أول ما حد يحجز من الموقع، الطلب هيظهر هنا.')); return; }
+        list.forEach(function (b) {
+          var card = el('article', 'order-card');
+          var top = el('div', 'order-top');
+          var ib = el('div', 'ico-badge'); ib.appendChild(icon((b.worker && b.worker.craft && b.worker.craft.icon) || 'wrench'));
+          top.appendChild(ib);
+          var title = el('div', 'order-title');
+          title.appendChild(el('b', null, ((b.worker && b.worker.craft && b.worker.craft.name_ar) || 'خدمة') + ' — ' + b.code));
+          title.appendChild(el('span', null, b.scheduled_date + ' — ' + String(b.scheduled_slot).replace('-', ' — ')));
+          top.appendChild(title);
+          var st = STATUS[b.status] || { label: b.status, cls: '' };
+          top.appendChild(el('span', 'status' + st.cls, st.label));
+          card.appendChild(top);
+          var rows = el('dl', 'order-rows');
+          [['الفني', (b.worker && b.worker.full_name) || '—'], ['العنوان', b.address || '—'], ['السعر', arNum(b.price_egp) + ' ج.م']].forEach(function (r) {
+            var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); rows.appendChild(d);
           });
-          acts.appendChild(b);
+          card.appendChild(rows);
+          var acts = el('div', 'order-actions');
+          ['accepted', 'on_the_way', 'done', 'cancelled'].forEach(function (s) {
+            var btn = el('button', 'btn btn-sm ' + (s === b.status ? 'btn-primary' : 'btn-navy'), STATUS[s].label);
+            btn.type = 'button';
+            btn.addEventListener('click', function () {
+              var done = busy(btn, '…');
+              setBookingStatus(b.id, s).then(function () { toast('الطلب ' + b.code + ' بقى: ' + STATUS[s].label); renderOrders(); })
+                .catch(function (err) { done(); fail(err); });
+            });
+            acts.appendChild(btn);
+          });
+          card.appendChild(acts);
+          paneOrders.appendChild(card);
         });
-        card.appendChild(acts);
-        paneOrders.appendChild(card);
+      }).catch(function (err) {
+        paneOrders.textContent = '';
+        paneOrders.appendChild(emptyState('alert', 'مقدرناش نجيب الحجوزات', 'جرّب تاني.', 'حاول تاني', 'admin.html'));
+        fail(err);
       });
     }
 
     renderPros(); renderOrders(); tabs('pros');
   };
 
-  /* ----------------------------------------------------------------- boot */
-  /* شبكة أمان: أي خطأ غير متوقع ميعملش شاشة بيضا */
-  window.addEventListener('error', function (e) {
+  /* ------------------------------------------------------------- boot */
+  window.addEventListener('error', function () {
     if (window.__mosErrShown) return;
     window.__mosErrShown = true;
     setTimeout(function () { window.__mosErrShown = false; }, 4000);
@@ -1406,7 +1155,7 @@
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e.reason;
-    if (r && (r.offline || r === 'offline')) return;
+    if (r && r.offline) return;
     if (typeof r === 'string' || (r && r.message)) fail(r);
   });
 
@@ -1424,6 +1173,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  /* shared for inline page scripts (none needed now) */
-  window.MOS = { toast: toast, user: currentUser, signOut: signOut };
+  window.MOS = { toast: toast, user: currentUser, logout: logout };
 })();

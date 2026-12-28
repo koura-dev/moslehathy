@@ -371,13 +371,18 @@ html[data-theme='dark'] .err { color: #FCA5A5; }
 /* floating action button (mobile) */
 .fab {
   position: fixed; inset-inline-start: 16px; bottom: calc(18px + env(safe-area-inset-bottom));
-  z-index: 95; display: inline-flex; align-items: center; gap: 8px;
+  z-index: 95; display: grid; place-items: center; width: 54px; height: 54px;
   background: var(--primary); color: var(--on-primary); text-decoration: none;
-  font-family: var(--font-heading); font-size: 14px; font-weight: 700;
-  padding: 12px 18px; border-radius: var(--radius-pill); box-shadow: var(--shadow-elevated);
+  border-radius: 50%; box-shadow: 0 10px 24px rgba(194, 65, 12, .38);
+  transition: opacity var(--transition), transform var(--transition);
 }
-.fab svg { width: 17px; height: 17px; }
+.fab svg { width: 22px; height: 22px; }
+.fab.is-hidden { opacity: 0; transform: translateY(16px); pointer-events: none; }
 @media (min-width: 900px) { .fab { display: none; } }
+@media (max-width: 899px) {
+  main.page { padding-bottom: 96px; }
+  .site-footer { padding-bottom: 96px; }
+}
 
 /* ---------- mobile header layout ---------- */
 @media (max-width: 899px) {
@@ -396,4 +401,20 @@ html[data-theme='dark'] .err { color: #FCA5A5; }
   .site-header .brand img.lockup { height: 32px; }
   .site-header .theme-toggle { transform: scale(.84); margin-inline-end: 2px; }
   .menu-btn { width: 34px; height: 34px; }
+}
+
+/* ---------- أزرار بشكل الحبة زي المرجع ---------- */
+.btn { border-radius: var(--radius-pill); }
+.input, .select, .textarea { border-radius: 12px; }
+.pro-card, .order-card, .panel { border-radius: 18px; }
+.chip { border-radius: var(--radius-pill); }
+
+/* price layout */
+.price small { display: block; margin-top: 2px; }
+
+/* guard: مفيش أي عنصر يوسّع الصفحة على الموبايل */
+@media (max-width: 899px) {
+  .site-header .header-inner { max-width: 100%; }
+  .site-header .brand { min-width: 0; }
+  .site-header .brand img.lockup { max-width: 40vw; height: auto; }
 }

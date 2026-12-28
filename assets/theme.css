@@ -32,16 +32,16 @@
   --success-bg: #E3F6EC;
   --success-text: #0F7A4B;
 
-  --font-heading: 'Alexandria', system-ui, sans-serif;
-  --font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-heading: 'Tajawal', system-ui, sans-serif;
+  --font-body: 'Tajawal', system-ui, sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 6px 18px rgba(15, 23, 42, .07);
-  --shadow-elevated: 0 12px 32px rgba(15, 23, 42, .14);
+  --shadow-card: 0 4px 10px -2px rgba(15, 23, 42, .14), inset 0 1px 0 rgba(255,255,255,.9);
+  --shadow-elevated: 0 18px 50px -12px rgba(15, 23, 42, .45), 0 0 0 1px rgba(249,115,22,.10);
   --shadow-hero: 0 30px 70px -30px rgba(15, 23, 42, .55);
 
   --header-height: 58px;
