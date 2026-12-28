@@ -1173,5 +1173,18 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.MOS = { toast: toast, user: currentUser, logout: logout };
+  window.MOS = {
+    toast: toast, user: currentUser, logout: logout,
+    topWorkers: function (cb) {
+      getWorkers({}).then(function (list) {
+        cb(list.slice().sort(function (a, b) { return b.rating - a.rating; }).map(function (w) {
+          return {
+            id: w.id, name: w.full_name, craft: w.craft.name_ar, area: w.area || w.governorate,
+            rating: arNum(w.rating), price: arNum(w.min_price_egp), initial: initials(w.full_name),
+            available: w.is_available !== false
+          };
+        }));
+      }).catch(function () { cb([]); });
+    }
+  };
 })();
