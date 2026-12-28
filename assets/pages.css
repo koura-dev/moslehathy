@@ -315,3 +315,10 @@ html[data-theme='dark'] .err { color: #FCA5A5; }
   .filters .search-wrap { grid-column: 1 / -1; }
   .filters #proCount { grid-column: 1 / -1; justify-self: center; }
 }
+
+/* ---------- toast retry ---------- */
+.toast-retry {
+  font: inherit; font-size: 12px; font-weight: 700; margin-inline-start: 8px;
+  background: rgba(255,255,255,.18); color: #fff; border: none; border-radius: var(--radius-pill);
+  padding: 4px 10px; cursor: pointer;
+}

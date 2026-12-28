@@ -837,3 +837,11 @@ html[data-theme='dark'] .brand img.lockup-dark { display: block; }
   .mobile-nav a:hover { color: var(--primary); }
 }
 
+
+/* ---------- very small phones (<=400px) ---------- */
+@media (max-width: 400px) {
+  .site-header .brand img.lockup { height: 36px; width: auto; }
+  .site-header .header-actions .btn-login { display: none; }
+  .site-header .header-actions .btn-cta { padding-inline: 12px; font-size: 12.5px; }
+  .mobile-nav a { padding: 4px 9px; font-size: 10px; }
+}

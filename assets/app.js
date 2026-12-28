@@ -295,17 +295,35 @@
 
   /* ---------------------------------------------------------------- toast */
   var toastTimer = null;
-  function toast(msg, kind) {
+  function toast(msg, kind, retry) {
     var box = $('#app-toast');
     if (!box) return;
     box.textContent = '';
     var t = el('div', 'toast show' + (kind === 'error' ? ' error' : ''));
-    t.setAttribute('role', 'status');
+    t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
     t.appendChild(icon(kind === 'error' ? 'alert' : 'check'));
     t.appendChild(el('span', null, msg));
+    if (retry) {
+      var b = el('button', 'toast-retry', 'حاول تاني');
+      b.type = 'button';
+      b.addEventListener('click', function () { t.remove(); retry(); });
+      t.appendChild(b);
+    }
     box.appendChild(t);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3600);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, retry ? 8000 : 3600);
+  }
+
+  /* حالات التحميل على أي زرار */
+  function busy(btn, text) {
+    if (!btn) return function () {};
+    var old = btn.textContent, w = btn.style.minWidth;
+    btn.disabled = true; btn.style.minWidth = btn.offsetWidth + 'px'; btn.textContent = text || 'لحظة…';
+    return function () { btn.disabled = false; btn.textContent = old; btn.style.minWidth = w; };
+  }
+  function fail(err, retry) {
+    var msg = typeof err === 'string' ? err : (err && err.message) || 'حصل خطأ غير متوقع. جرّب تاني.';
+    toast(msg, 'error', retry);
   }
 
   /* --------------------------------------------------------------- chrome */
@@ -316,8 +334,8 @@
     host.innerHTML =
       '<header class="site-header" id="top"><div class="header-inner">' +
         '<a class="brand" href="index.html" aria-label="المصلحتي — الرئيسية">' +
-          '<img class="lockup lockup-light" src="assets/img/lockup-light.png" alt="المصلحتي — خدمات منزلية" width="133" height="42">' +
-          '<img class="lockup lockup-dark" src="assets/img/lockup-dark.png" alt="المصلحتي — خدمات منزلية" width="133" height="42">' +
+          '<img class="lockup lockup-light" src="assets/img/lockup-light.png" alt="المصلحتي — خدمات منزلية" width="133" height="42" decoding="async" fetchpriority="high">' +
+          '<img class="lockup lockup-dark" src="assets/img/lockup-dark.png" alt="المصلحتي — خدمات منزلية" width="133" height="42" decoding="async" loading="lazy">' +
         '</a>' +
         '<nav class="nav-links" aria-label="التنقل الرئيسي">' +
           '<a href="index.html">الرئيسية</a>' +
@@ -362,7 +380,7 @@
       '<footer class="site-footer"><div class="container">' +
         '<div class="footer-top">' +
           '<div class="footer-brand">' +
-            '<a class="brand" href="index.html"><img class="lockup" src="assets/img/lockup-dark.png" alt="المصلحتي" width="146" height="46"></a>' +
+            '<a class="brand" href="index.html"><img class="lockup" src="assets/img/lockup-dark.png" alt="المصلحتي" width="146" height="46" loading="lazy" decoding="async"></a>' +
             '<p>منصة تجمع العميل بالصنايعي: اختار الخدمة، حدد الميعاد، وتابع طلبك من الموبايل.</p>' +
           '</div>' +
           '<div class="footer-cols">' +
@@ -411,14 +429,14 @@
       if (!login.value.trim()) { setError(login, 'اكتب الإيميل أو رقم الموبايل'); ok = false; }
       if (pass.value.length < 6) { setError(pass, 'كلمة السر ٦ حروف على الأقل'); ok = false; }
       if (!ok) return;
-      var btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'بندخل…';
+      var btn = $('#loginBtn'), done = busy(btn, 'بندخل…');
       signIn(login.value, pass.value).then(function (u) {
         toast('أهلاً ' + u.name.split(' ')[0] + '، دخلت حسابك');
         setTimeout(function () { go(param('next') || 'profile.html'); }, 500);
       }).catch(function (err) {
-        btn.disabled = false; btn.textContent = 'دخول';
+        done();
         setError(pass, String(err));
-        toast(String(err), 'error');
+        fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
       });
     });
   };
@@ -440,15 +458,16 @@
       if (pass.value.length < 6) { setError(pass, 'كلمة السر ٦ حروف على الأقل'); ok = false; }
       if (!agree.checked) { setError(agree, 'لازم توافق على الشروط'); ok = false; }
       if (!ok) return;
-      var btn = $('#signupBtn'); btn.disabled = true; btn.textContent = 'بنعمل الحساب…';
+      var btn = $('#signupBtn'), doneSignup = busy(btn, 'بنعمل الحساب…');
       signUp({ name: name.value, email: email.value, phone: phone.value.replace(/[\s-]/g, ''), city: city.value, password: pass.value })
         .then(function () {
           toast('تم إنشاء حسابك');
           setTimeout(function () { go(param('next') || 'profile.html'); }, 500);
         })
         .catch(function (err) {
-          btn.disabled = false; btn.textContent = 'إنشاء الحساب';
-          setError(email, String(err)); toast(String(err), 'error');
+          doneSignup();
+          setError(email, String(err));
+          fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
         });
     });
   };
@@ -697,7 +716,7 @@
       if (addr.value.trim().length < 8) { setError(addr, 'اكتب العنوان بالتفصيل (شارع، رقم عمارة، دور)'); ok = false; }
       if (!ok) { toast('كمّل البيانات الناقصة', 'error'); return; }
       var p = proById(proSel.value);
-      var btn = $('#bkSubmit'); btn.disabled = true; btn.textContent = 'بنحجز…';
+      var btn = $('#bkSubmit'), doneBook = busy(btn, 'بنحجز…');
       createOrder({
         craft: craftSel.value, proId: p ? p.id : '', proName: p ? p.name : '',
         date: state.date, slot: state.slot, address: addr.value.trim(),
@@ -706,8 +725,8 @@
         toast('تم استلام طلبك ' + o.id);
         setTimeout(function () { go('orders.html?new=' + encodeURIComponent(o.id)); }, 600);
       }).catch(function (err) {
-        btn.disabled = false; btn.textContent = 'تأكيد الحجز';
-        toast(String(err), 'error');
+        doneBook();
+        fail(err, function () { form.dispatchEvent(new Event('submit', { cancelable: true })); });
       });
     });
   };
@@ -1355,6 +1374,19 @@
   };
 
   /* ----------------------------------------------------------------- boot */
+  /* شبكة أمان: أي خطأ غير متوقع ميعملش شاشة بيضا */
+  window.addEventListener('error', function (e) {
+    if (window.__mosErrShown) return;
+    window.__mosErrShown = true;
+    setTimeout(function () { window.__mosErrShown = false; }, 4000);
+    toast('حصل خطأ في تحميل جزء من الصفحة. حدّث الصفحة وجرب تاني.', 'error', function () { location.reload(); });
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    if (r && (r.offline || r === 'offline')) return;
+    if (typeof r === 'string' || (r && r.message)) fail(r);
+  });
+
   function boot() {
     document.body.insertAdjacentHTML('afterbegin', SPRITE);
     initTheme();
