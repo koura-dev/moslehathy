@@ -86,6 +86,29 @@
     applyTheme(saved || (prefersDark ? 'dark' : 'light'));
   }
 
+  /* ----------------------------------------------------------------- api */
+  /* كل طلب للباك اند بيمر من هنا. مفيش أي مفتاح قاعدة بيانات في الواجهة. */
+  function api(path, opts) {
+    var base = (CFG.apiBase || '').replace(/\/$/, '');
+    if (!base) return Promise.reject({ offline: true });
+    opts = opts || {};
+    var headers = { 'Content-Type': 'application/json' };
+    var s = session();
+    if (s && s.token) headers.Authorization = 'Bearer ' + s.token;
+    return fetch(base + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw (data && data.message) || 'حصل خطأ في الاتصال بالسيرفر (' + r.status + ')';
+        return data;
+      });
+    });
+  }
+  function online() { return !!(CFG.apiBase || '').trim(); }
+
   /* --------------------------------------------------------------- store */
   /* مخزن محلي للمعاينة — بيتبدل بـ Supabase بمجرد ما config.js يتظبط */
   var DB_KEY = 'moslehathy.db.v1';
@@ -174,6 +197,13 @@
     return false;
   }
   function signUp(data) {
+    if (online()) {
+      return api('/auth/signup', { method: 'POST', body: data }).then(function (res) {
+        setSession({ userId: res.user.id, token: res.token });
+        var d0 = db(); d0.users.push(res.user); saveDb(d0);
+        return res.user;
+      });
+    }
     var d = db();
     var email = data.email.trim().toLowerCase();
     for (var i = 0; i < d.users.length; i++) {
@@ -191,6 +221,16 @@
     });
   }
   function signIn(login, password) {
+    if (online()) {
+      return api('/auth/login', { method: 'POST', body: { login: login, password: password } })
+        .then(function (res) {
+          setSession({ userId: res.user.id, token: res.token });
+          var d0 = db();
+          if (!d0.users.some(function (u) { return u.id === res.user.id; })) d0.users.push(res.user);
+          saveDb(d0);
+          return res.user;
+        });
+    }
     var d = db(), key = String(login).trim().toLowerCase();
     var found = null;
     for (var i = 0; i < d.users.length; i++) {
@@ -222,6 +262,9 @@
 
   /* --------------------------------------------------------------- orders */
   function createOrder(o) {
+    if (online()) {
+      return api('/orders', { method: 'POST', body: o }).then(function (res) { return res.order || res; });
+    }
     var u = currentUser();
     if (!u) return Promise.reject('لازم تسجل دخول الأول.');
     var d = db();
