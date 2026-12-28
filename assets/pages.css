@@ -612,3 +612,10 @@ html[data-theme='dark'] .page-hero { background: linear-gradient(180deg, #101A2B
 .legal-list li p { margin: 0; font-size: 13.5px; line-height: 1.9; color: var(--text-secondary); }
 .legal-note { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-secondary); }
 .legal-note a { color: var(--primary); }
+
+/* tighter service cards */
+.craft-c { padding: 14px 12px; gap: 2px; justify-items: center; text-align: center; }
+.cc-ico { width: 38px; height: 38px; margin-bottom: 4px; }
+.cc-ico svg { width: 19px; height: 19px; }
+.craft-c b { font-size: 13.5px; }
+.craft-c span:last-child { font-size: 11px; }
