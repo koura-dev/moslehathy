@@ -653,3 +653,5 @@ html[data-theme='dark'] .avatar { filter: brightness(.92) saturate(1.1); }
 .btn-google:hover { border-color: var(--primary); }
 .or-sep { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; color: var(--text-secondary); font-size: 12px; }
 .or-sep::before, .or-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.btn-google:hover, .btn-google:focus { background: var(--white); border-color: var(--primary); color: var(--text); }
+html[data-theme='dark'] .btn-google { background: #101A2B; }
