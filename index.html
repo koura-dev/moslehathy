@@ -226,6 +226,11 @@
   var grid = document.getElementById('homePros');
   if (grid && window.MOS) {
     window.MOS.topWorkers(function (list) {
+      if (!list || !list.length) {
+        var sec = grid.closest('section');
+        if (sec) sec.style.display = 'none';
+        return;
+      }
       list.slice(0, 4).forEach(function (w) {
         var a = document.createElement('a');
         a.className = 'pro-card pro-card-link';

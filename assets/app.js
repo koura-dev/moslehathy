@@ -921,7 +921,7 @@
       top.appendChild(ib);
       var title = el('div', 'order-title');
       var cname = craftName(b.worker && b.worker.craft) || 'خدمة';
-      title.appendChild(el('b', null, cname + ' — ' + b.code));
+      var ttl = el('b', null, cname + ' — '); ttl.appendChild(el('span', 'selectable', b.code)); title.appendChild(ttl);
       title.appendChild(el('span', null, 'اتعمل في ' + new Date(b.created_at).toLocaleDateString('ar-EG')));
       top.appendChild(title);
       var st = STATUS[b.status] || { label: b.status, cls: '' };
@@ -1177,7 +1177,27 @@
     if (typeof r === 'string' || (r && r.message)) fail(r);
   });
 
+  /* منع النسخ والقائمة اليمين والسحب — من غير ما يأثر على الحقول */
+  function lockCopy() {
+    document.addEventListener('contextmenu', function (e) {
+      if (e.target.closest('input, textarea, select, [contenteditable="true"], .selectable')) return;
+      e.preventDefault();
+    });
+    document.addEventListener('dragstart', function (e) {
+      if (e.target.closest('input, textarea, .selectable')) return;
+      e.preventDefault();
+    });
+    document.addEventListener('copy', function (e) {
+      var sel = String(window.getSelection ? window.getSelection() : '');
+      var t = e.target;
+      if (sel && t && t.closest && t.closest('.selectable')) return;
+      if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      e.preventDefault();
+    });
+  }
+
   function boot() {
+    lockCopy();
     document.body.insertAdjacentHTML('afterbegin', SPRITE);
     initTheme();
     header();
@@ -1202,7 +1222,7 @@
             available: w.is_available !== false
           };
         }));
-      }).catch(function () { cb([]); });
+      }).catch(function () { cb(null); });
     }
   };
 })();
