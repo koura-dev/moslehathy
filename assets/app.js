@@ -218,9 +218,8 @@
   ];
 
   /* ------------------------------------------------------------- helpers */
-  function arNum(n) {
-    return String(n).replace(/\./g, '\u066B').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
-  }
+  /* أرقام لاتينية موحّدة في كل الموقع */
+  function arNum(n) { return String(n); }
   var ICON_MAP = { pipe: 'plumb', bolt: 'elec', ac: 'ac', saw: 'carp', roller: 'paint', window: 'alu', trowel: 'plaster', sparkle: 'clean' };
   function craftIcon(name) { return ICON_MAP[name] || name || 'wrench'; }
   /* الـ API بيرجّع craft كنص في الحجوزات، وكـ object في /workers — بنتعامل مع الاتنين */
@@ -924,7 +923,7 @@
       var title = el('div', 'order-title');
       var cname = craftName(b.worker && b.worker.craft) || 'خدمة';
       var ttl = el('b', null, cname + ' — '); ttl.appendChild(el('span', 'selectable', b.code)); title.appendChild(ttl);
-      title.appendChild(el('span', null, 'اتعمل في ' + new Date(b.created_at).toLocaleDateString('ar-EG')));
+      title.appendChild(el('span', null, 'اتعمل في ' + new Date(b.created_at).toLocaleDateString('ar-EG-u-nu-latn')));
       top.appendChild(title);
       var st = STATUS[b.status] || { label: b.status, cls: '' };
       top.appendChild(el('span', 'status' + st.cls, st.label));
