@@ -619,3 +619,10 @@ html[data-theme='dark'] .page-hero { background: linear-gradient(180deg, #101A2B
 .cc-ico svg { width: 19px; height: 19px; }
 .craft-c b { font-size: 13.5px; }
 .craft-c span:last-child { font-size: 11px; }
+
+/* مساحة أسفل كل صفحة أكبر من الزرار العائم */
+@media (max-width: 899px) {
+  main.page { padding-bottom: 130px; }
+  .site-footer { padding-bottom: 120px; }
+  .legal-note { margin-bottom: 8px; }
+}
