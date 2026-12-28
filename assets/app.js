@@ -350,6 +350,12 @@
     saveDb(d);
     return Promise.resolve({ ok: true });
   }
+  function localReviews() {
+    try { return JSON.parse(localStorage.getItem('moslehathy.reviews') || '{}'); } catch (e) { return {}; }
+  }
+  function saveLocalReview(code, rating) {
+    try { var m = localReviews(); m[code] = rating; localStorage.setItem('moslehathy.reviews', JSON.stringify(m)); } catch (e) {}
+  }
   function reviewBooking(id, rating, comment) {
     if (online()) return apiFetch('/bookings/' + encodeURIComponent(id) + '/review', { method: 'POST', body: { rating: rating, comment: comment || '' } });
     var d = db();
@@ -953,10 +959,12 @@
       });
       card.appendChild(rows);
 
-      if (b.review) {
+      var localRate = localReviews()[b.code];
+      var shownRating = b.review ? b.review.rating : localRate;
+      if (shownRating) {
         var doneRow = el('div', 'rating-done');
         doneRow.appendChild(el('span', null, 'تقييمك:'));
-        var rr = el('span', 'rate'); rr.appendChild(icon('star')); rr.appendChild(el('span', null, arNum(b.review.rating))); doneRow.appendChild(rr);
+        var rr = el('span', 'rate'); rr.appendChild(icon('star')); rr.appendChild(el('span', null, arNum(shownRating))); doneRow.appendChild(rr);
         card.appendChild(doneRow);
       }
 
@@ -964,7 +972,7 @@
       var again = el('a', 'btn btn-sm btn-navy', 'احجز تاني');
       again.href = 'booking.html?worker=' + encodeURIComponent((b.worker && b.worker.id) || '');
       acts.appendChild(again);
-      if (b.status === 'done' && !b.review) {
+      if (b.status === 'done' && !shownRating) {
         var rateBtn = el('button', 'btn btn-sm btn-primary', 'قيّم الشغل');
         rateBtn.type = 'button';
         rateBtn.addEventListener('click', function () {
@@ -986,8 +994,19 @@
           save.addEventListener('click', function () {
             if (!stars) { toast('اختار عدد النجوم الأول', 'error'); return; }
             var done = busy(save, 'بنحفظ…');
-            reviewBooking(b.id, stars, note.value).then(function () { toast('شكراً على تقييمك'); PAGES.orders(); })
-              .catch(function (err) { done(); fail(err); });
+            reviewBooking(b.id, stars, note.value).then(function () {
+              saveLocalReview(b.code, stars);
+              toast('شكراً على تقييمك'); PAGES.orders();
+            }).catch(function (err) {
+              done();
+              if (err && err.code === 'already_reviewed') {
+                saveLocalReview(b.code, stars);
+                toast('الطلب ده اتقيّم قبل كده — بنعرض تقييمك');
+                PAGES.orders();
+                return;
+              }
+              fail(err);
+            });
           });
           box.appendChild(row); box.appendChild(note); box.appendChild(save);
           card.appendChild(box); rateBtn.remove();
