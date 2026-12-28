@@ -220,6 +220,8 @@
   function arNum(n) {
     return String(n).replace(/\./g, '\u066B').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
   }
+  var ICON_MAP = { pipe: 'plumb', bolt: 'elec', ac: 'ac', saw: 'carp', roller: 'paint', window: 'alu', trowel: 'plaster', sparkle: 'clean' };
+  function craftIcon(name) { return ICON_MAP[name] || name || 'wrench'; }
   function initials(name) { return String(name || '؟').trim().charAt(0) || '؟'; }
   function avatarColor(seed) {
     var s = String(seed || ''), h = 0;
@@ -718,7 +720,7 @@
         var gal = el('div', 'gallery');
         w.portfolio.forEach(function (item, i) {
           var tile = el('figure', 'work-tile t' + ((i % 3) + 1));
-          var ic = el('div', 'wt-ico'); ic.appendChild(icon(w.craft.icon || 'wrench')); tile.appendChild(ic);
+          var ic = el('div', 'wt-ico'); ic.appendChild(icon(craftIcon(w.craft.icon))); tile.appendChild(ic);
           tile.appendChild(el('figcaption', null, item.caption || 'شغل منفذ'));
           gal.appendChild(tile);
         });
@@ -906,7 +908,7 @@
     function orderCard(b) {
       var card = el('article', 'order-card');
       var top = el('div', 'order-top');
-      var ib = el('div', 'ico-badge'); ib.appendChild(icon((b.worker && b.worker.craft && b.worker.craft.icon) || 'wrench'));
+      var ib = el('div', 'ico-badge'); ib.appendChild(icon(craftIcon(b.worker && b.worker.craft && b.worker.craft.icon)));
       top.appendChild(ib);
       var title = el('div', 'order-title');
       var cname = (b.worker && b.worker.craft && b.worker.craft.name_ar) || 'خدمة';
@@ -1108,7 +1110,7 @@
         list.forEach(function (b) {
           var card = el('article', 'order-card');
           var top = el('div', 'order-top');
-          var ib = el('div', 'ico-badge'); ib.appendChild(icon((b.worker && b.worker.craft && b.worker.craft.icon) || 'wrench'));
+          var ib = el('div', 'ico-badge'); ib.appendChild(icon(craftIcon(b.worker && b.worker.craft && b.worker.craft.icon)));
           top.appendChild(ib);
           var title = el('div', 'order-title');
           title.appendChild(el('b', null, ((b.worker && b.worker.craft && b.worker.craft.name_ar) || 'خدمة') + ' — ' + b.code));

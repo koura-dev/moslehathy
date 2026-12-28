@@ -5,6 +5,6 @@
    ========================================================================= */
 window.MOS_CONFIG = {
   /* عنوان الـ Node API، مثال: https://el-moslehathy-api.vercel.app */
-  apiBase: '',
+  apiBase: 'https://moslehathy-api.vercel.app',
   storageKey: 'moslehathy.session'
 };
