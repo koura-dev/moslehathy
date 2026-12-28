@@ -7,8 +7,20 @@
    ========================================================================= */
 (function () {
   'use strict';
+  var OAUTH_PAIR = null;
+  try { OAUTH_PAIR = captureEarly(); } catch (e) {}
 
   /* ---------------------------------------------------------------- utils */
+  function captureEarly() {
+    if (!/access_token=/.test(location.hash || '')) return null;
+    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var at = h.get('access_token');
+    if (!at) return null;
+    try { sessionStorage.setItem('moslehathy.oauth', JSON.stringify({ at: at, rt: h.get('refresh_token') || '' })); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    return { at: at, rt: h.get('refresh_token') || '' };
+  }
+
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   function el(tag, cls, text) {
@@ -545,44 +557,55 @@
 
 
   /* ------------------------------------------------------- Google sign-in */
-  /* الدخول بجوجل بيمشي على Supabase OAuth، وبعد الرجوع بنستخدم التوكن مع الـ API */
-  function googleReady() { return !!(CFG.supabaseUrl && CFG.supabaseKey); }
-  function googleSignIn() {
-    if (!googleReady()) {
-      toast('الدخول بجوجل هيتفعّل قريب — استخدم الإيميل وكلمة السر دلوقتي.', 'error');
-      return;
-    }
-    var next = param('next') || 'orders.html';
-    try { sessionStorage.setItem('moslehathy.oauthNext', next); } catch (e) {}
-    var redirect = location.origin + location.pathname.replace(/[^/]*$/, '') + 'login.html?oauth=1';
-    var url = CFG.supabaseUrl.replace(/\/$/, '') + '/auth/v1/authorize?provider=google' +
-      '&redirect_to=' + encodeURIComponent(redirect) +
-      '&apikey=' + encodeURIComponent(CFG.supabaseKey);
-    location.href = url;
-  }
-  function handleOAuthReturn() {
-    if (!/access_token=/.test(location.hash || '')) return false;
+  /* الخطوة 1: الـ API بيعمل رابط جوجل. الخطوة 2: نرجع بالتوكن في الـ hash.
+     الخطوة 3: نبادل الجلسة عند الـ API. */
+  function captureOAuthHash() {
+    if (!/access_token=/.test(location.hash || '')) return null;
     var h = new URLSearchParams(location.hash.replace(/^#/, ''));
     var at = h.get('access_token');
-    if (!at) return false;
-    var exp = h.get('expires_in');
-    setSession({
-      access_token: at,
-      refresh_token: h.get('refresh_token') || '',
-      expires_at: exp ? Date.now() + (+exp * 1000) : null,
-      user: null
-    });
-    history.replaceState(null, '', location.pathname);
-    apiFetch('/me').then(function (u) {
-      var s = Session(); if (s) { s.user = u; setSession(s); }
-      var next = 'orders.html';
-      try { next = sessionStorage.getItem('moslehathy.oauthNext') || 'orders.html'; sessionStorage.removeItem('moslehathy.oauthNext'); } catch (e) {}
-      toast('أهلاً ' + String(u.full_name || '').split(' ')[0]);
-      setTimeout(function () { location.href = next; }, 400);
-    }).catch(function (err) {
-      setSession(null);
-      fail(err, function () { location.reload(); });
-    });
+    if (!at) return null;
+    try {
+      sessionStorage.setItem('moslehathy.oauth', JSON.stringify({ at: at, rt: h.get('refresh_token') || '' }));
+    } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    return { at: at, rt: h.get('refresh_token') || '' };
+  }
+
+  function googleSignIn(btn) {
+    var next = param('next') || 'orders.html';
+    try { sessionStorage.setItem('moslehathy.oauthNext', next); } catch (e) {}
+    var done = busy(btn, 'بنجهز جوجل…');
+    var back = location.origin + location.pathname.replace(/[^/]*$/, '');
+    apiFetch('/auth/google/start?redirect_to=' + encodeURIComponent(back))
+      .then(function (d) {
+        var url = d && (d.url || (d.data && d.data.url));
+        if (!url) throw new Error('مقدرناش نجهز رابط جوجل. جرّب تاني.');
+        location.href = url;
+      })
+      .catch(function (err) { done(); fail(err, function () { googleSignIn(btn); }); });
+  }
+
+  function exchangeOAuth() {
+    var raw = null;
+    try { raw = sessionStorage.getItem('moslehathy.oauth'); } catch (e) {}
+    if (!raw) return false;
+    var pair = JSON.parse(raw);
+    try { sessionStorage.removeItem('moslehathy.oauth'); } catch (e) {}
+    apiFetch('/auth/google/session', { method: 'POST', body: { access_token: pair.at, refresh_token: pair.rt } })
+      .then(function (d) {
+        var user = d.user || (d.data && d.data.user) || null;
+        var token = d.access_token || (d.data && d.data.access_token) || pair.at;
+        setSession({ access_token: token, refresh_token: d.refresh_token || pair.rt, expires_at: d.expires_at || null, user: user });
+        if (!user) return apiFetch('/me').then(function (u) { var s = Session(); s.user = u; setSession(s); return u; });
+        return user;
+      })
+      .then(function (u) {
+        var next = 'orders.html';
+        try { next = sessionStorage.getItem('moslehathy.oauthNext') || 'orders.html'; sessionStorage.removeItem('moslehathy.oauthNext'); } catch (e) {}
+        toast('أهلاً ' + String((u && u.full_name) || '').split(' ')[0] + '، دخلت بجوجل');
+        setTimeout(function () { location.href = next; }, 500);
+      })
+      .catch(function (err) { setSession(null); fail(err, function () { location.reload(); }); });
     return true;
   }
 
@@ -592,7 +615,7 @@
   /* login */
   PAGES.login = function () {
     var gbtn = $('#googleBtn');
-    if (gbtn) gbtn.addEventListener('click', function (e) { e.preventDefault(); googleSignIn(); });
+    if (gbtn) gbtn.addEventListener('click', function (e) { e.preventDefault(); googleSignIn(gbtn); });
     var form = $('#loginForm');
     if (!form) return;
     if (token()) { go(param('next') || 'profile.html'); return; }
@@ -617,7 +640,7 @@
   /* signup */
   PAGES.signup = function () {
     var gbtn = $('#googleBtn');
-    if (gbtn) gbtn.addEventListener('click', function (e) { e.preventDefault(); googleSignIn(); });
+    if (gbtn) gbtn.addEventListener('click', function (e) { e.preventDefault(); googleSignIn(gbtn); });
     var form = $('#signupForm');
     if (!form) return;
     if (token()) { go(param('next') || 'profile.html'); return; }
@@ -1352,7 +1375,6 @@
 
   function boot() {
     lockCopy();
-    if (handleOAuthReturn()) { document.body.insertAdjacentHTML('afterbegin', SPRITE); header(); footer(); return; }
     document.body.insertAdjacentHTML('afterbegin', SPRITE);
     initTheme();
     header();
@@ -1360,6 +1382,7 @@
     if (!document.getElementById('app-toast')) {
       var t = el('div'); t.id = 'app-toast'; document.body.appendChild(t);
     }
+    if (exchangeOAuth()) return;
     var page = document.body.getAttribute('data-page');
     if (page && PAGES[page]) PAGES[page]();
   }
