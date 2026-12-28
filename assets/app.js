@@ -1165,6 +1165,80 @@
     renderPros(); renderOrders(); tabs('pros');
   };
 
+
+  /* ---- services index ---- */
+  PAGES.services = function () {
+    var host = $('#craftsAll');
+    if (!host) return;
+    host.appendChild(loadingState('بنجيب الخدمات…'));
+    getCrafts().then(function (list) {
+      host.textContent = '';
+      list.forEach(function (c) {
+        var a = el('a', 'craft-c');
+        a.href = 'service.html?craft=' + encodeURIComponent(c.slug);
+        var ic = el('span', 'cc-ico'); ic.appendChild(icon(craftIcon(c.icon))); a.appendChild(ic);
+        a.appendChild(el('b', null, c.name_ar));
+        a.appendChild(el('span', null, 'من ' + arNum(c.min_price_egp) + ' ج.م'));
+        host.appendChild(a);
+      });
+    }).catch(function (err) {
+      host.textContent = '';
+      host.appendChild(emptyState('alert', 'مقدرناش نجيب الخدمات', 'في مشكلة في الاتصال. جرّب تاني.', 'حاول تاني', 'services.html'));
+      fail(err);
+    });
+  };
+
+  /* ---- single service ---- */
+  PAGES.service = function () {
+    var grid = $('#craftWorkers');
+    if (!grid) return;
+    var slug = param('craft');
+    grid.appendChild(loadingState('بنجيب الفنيين…'));
+    Promise.all([getCrafts(), getWorkers({ craft: slug })]).then(function (res) {
+      var craft = null;
+      res[0].forEach(function (c) { if (c.slug === slug) craft = c; });
+      var list = res[1];
+      if (craft) {
+        $('#crumbCraft').textContent = craft.name_ar;
+        $('#craftTitle').textContent = craft.name_ar;
+        $('#craftTag').textContent = craft.tagline_ar || '';
+        $('#craftPrice').textContent = arNum(craft.min_price_egp) + ' ج.م';
+        $('#craftBook').href = 'pros.html?craft=' + encodeURIComponent(slug);
+        document.title = craft.name_ar + ' — المصلحتي';
+      }
+      grid.textContent = '';
+      if (!list.length) {
+        grid.appendChild(emptyState('user', 'مفيش فنيين في القسم ده دلوقتي', 'بنضيف فنيين جدد كل أسبوع. جرّب قسم تاني أو بص على كل الفنيين.', 'كل الفنيين', 'pros.html'));
+        return;
+      }
+      list.forEach(function (w) {
+        var card = el('article', 'pro-card');
+        var top = el('div', 'pro-card-top');
+        var av = el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name));
+        var meta = el('div', 'pro-meta');
+        meta.appendChild(el('strong', null, w.full_name));
+        meta.appendChild(el('span', null, (w.area || '') + (w.governorate ? '، ' + w.governorate : '')));
+        var rate = el('span', 'rate'); rate.appendChild(icon('star')); rate.appendChild(el('span', null, arNum(w.rating)));
+        meta.appendChild(rate);
+        top.appendChild(av); top.appendChild(meta);
+        card.appendChild(top);
+        var foot = el('div', 'pro-foot');
+        var price = el('div', 'price', 'من ' + arNum(w.min_price_egp) + ' ج.م');
+        var acts = el('div', 'order-actions');
+        var d = el('a', 'btn btn-sm btn-navy', 'التفاصيل'); d.href = 'pro.html?id=' + encodeURIComponent(w.id);
+        var bk = el('a', 'btn btn-sm btn-primary', 'احجز'); bk.href = 'booking.html?worker=' + encodeURIComponent(w.id);
+        acts.appendChild(d); acts.appendChild(bk);
+        foot.appendChild(price); foot.appendChild(acts);
+        card.appendChild(foot);
+        grid.appendChild(card);
+      });
+    }).catch(function (err) {
+      grid.textContent = '';
+      grid.appendChild(emptyState('alert', 'مقدرناش نجيب بيانات القسم', 'جرّب تاني بعد شوية.', 'حاول تاني', 'services.html'));
+      fail(err);
+    });
+  };
+
   /* ------------------------------------------------------------- boot */
   window.addEventListener('error', function () {
     if (window.__mosErrShown) return;
