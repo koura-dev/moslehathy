@@ -186,9 +186,9 @@
     return null;
   }
   function initials(name) {
-    var parts = String(name || '').trim().split(/\s+/);
-    return (parts[0] || '؟').charAt(0) + (parts[1] ? parts[1].charAt(0) : '');
+    return String(name || '؟').trim().charAt(0) || '؟';
   }
+  function arNum(n) { return Number(n).toLocaleString('ar-EG'); }
 
   /* ---------------------------------------------------------------- auth */
   function requireAuth(next) {
@@ -343,12 +343,6 @@
           '<a href="orders.html">طلباتي</a>' +
           '<a href="profile.html">حسابي</a>' +
         '</nav>' +
-        '<nav class="mobile-nav" aria-label="تنقل سريع">' +
-          '<a href="index.html"><svg aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></a>' +
-          '<a href="pros.html"><svg aria-hidden="true"><use href="#i-wrench"/></svg><span>الفنيين</span></a>' +
-          '<a href="orders.html"><svg aria-hidden="true"><use href="#i-list"/></svg><span>طلباتي</span></a>' +
-          '<a href="profile.html"><svg aria-hidden="true"><use href="#i-user"/></svg><span>حسابي</span></a>' +
-        '</nav>' +
         '<div class="header-actions">' +
           '<button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع الليلي">' +
             '<span class="tt-track"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></span>' +
@@ -394,7 +388,7 @@
           '<span class="footer-badge"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> نسخة عرض توضيحية — مفيش مدفوعات</span>' +
         '</div>' +
       '</div></footer>' +
-      '<div class="action-bar"><div class="ab-note">احجز<br>دلوقتي</div>' +
+      '<div class="action-bar"><div class="ab-note">اختار<br>الخدمة</div>' +
         '<a class="btn btn-primary" href="pros.html">اطلب صنايعي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>';
   }
 
@@ -491,7 +485,7 @@
       if (sort === 'jobs') list.sort(function (a, b) { return b.jobs - a.jobs; });
 
       grid.textContent = '';
-      count.textContent = list.length + ' فني متاح';
+      count.textContent = 'متاح ' + arNum(list.length) + ' فني';
       if (!list.length) {
         var e = el('div', 'panel empty');
         var b = el('div', 'ico-badge'); b.appendChild(icon('search'));
@@ -513,8 +507,8 @@
         meta.appendChild(sub);
         var rate = el('span', 'rate');
         rate.appendChild(icon('star'));
-        rate.appendChild(el('span', null, String(p.rate)));
-        rate.appendChild(el('span', null, '(' + p.jobs + ' شغلانة)'));
+        rate.appendChild(el('span', null, arNum(p.rate)));
+        rate.appendChild(el('span', null, '(' + arNum(p.jobs) + ' شغلانة)'));
         meta.appendChild(rate);
         top.appendChild(av); top.appendChild(meta);
         card.appendChild(top);
@@ -525,8 +519,8 @@
         card.appendChild(tags);
 
         var foot = el('div', 'pro-foot');
-        var price = el('div', 'price', 'من ' + p.from + ' ج.م');
-        price.appendChild(el('small', null, ' / زيارة'));
+        var price = el('div', 'price', 'من ' + arNum(p.from) + ' ج.م');
+        price.appendChild(el('small', null, ' للزيارة'));
         var actions = el('div', 'order-actions');
         var details = el('a', 'btn btn-sm btn-navy', 'التفاصيل');
         details.href = 'pro.html?id=' + encodeURIComponent(p.id);
@@ -584,7 +578,7 @@
     host.appendChild(hero);
 
     var stats = el('div', 'stat-row');
-    [[String(p.rate), 'التقييم'], [String(p.jobs), 'شغلانة مكتملة'], [p.years + ' سنة', 'خبرة']].forEach(function (s) {
+    [[arNum(p.rate), 'التقييم'], [arNum(p.jobs), 'شغلانة مكتملة'], [arNum(p.years) + ' سنة', 'خبرة']].forEach(function (s) {
       var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); stats.appendChild(d);
     });
     host.appendChild(stats);
@@ -908,7 +902,7 @@
       if (sort === 'jobs') list.sort(function (a, b) { return b.jobs - a.jobs; });
 
       grid.textContent = '';
-      count.textContent = list.length + ' فني متاح';
+      count.textContent = 'متاح ' + arNum(list.length) + ' فني';
       if (!list.length) {
         var e = el('div', 'panel empty');
         var b = el('div', 'ico-badge'); b.appendChild(icon('search'));
@@ -936,8 +930,8 @@
         meta.appendChild(el('span', null, (c ? c.name : '') + ' · ' + p.area + '، ' + p.city));
         var rate = el('span', 'rate');
         rate.appendChild(icon('star'));
-        rate.appendChild(el('span', null, String(p.rate)));
-        rate.appendChild(el('span', null, '(' + p.jobs + ' شغلانة)'));
+        rate.appendChild(el('span', null, arNum(p.rate)));
+        rate.appendChild(el('span', null, '(' + arNum(p.jobs) + ' شغلانة)'));
         meta.appendChild(rate);
         top.appendChild(av); top.appendChild(meta);
         card.appendChild(top);
@@ -948,8 +942,8 @@
         card.appendChild(tags);
 
         var foot = el('div', 'pro-foot');
-        var price = el('div', 'price', 'من ' + p.from + ' ج.م');
-        price.appendChild(el('small', null, ' / زيارة'));
+        var price = el('div', 'price', 'من ' + arNum(p.from) + ' ج.م');
+        price.appendChild(el('small', null, ' للزيارة'));
         var actions = el('div', 'order-actions');
         var details = el('a', 'btn btn-sm btn-navy', 'التفاصيل');
         details.href = 'pro.html?id=' + encodeURIComponent(p.id);
@@ -1007,7 +1001,7 @@
     host.appendChild(hero);
 
     var stats = el('div', 'stat-row');
-    [[String(p.rate), 'التقييم'], [String(p.jobs), 'شغلانة مكتملة'], [p.years + ' سنة', 'خبرة']].forEach(function (s) {
+    [[arNum(p.rate), 'التقييم'], [arNum(p.jobs), 'شغلانة مكتملة'], [arNum(p.years) + ' سنة', 'خبرة']].forEach(function (s) {
       var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); stats.appendChild(d);
     });
     host.appendChild(stats);

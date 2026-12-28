@@ -845,3 +845,9 @@ html[data-theme='dark'] .brand img.lockup-dark { display: block; }
   .site-header .header-actions .btn-cta { padding-inline: 12px; font-size: 12.5px; }
   .mobile-nav a { padding: 4px 9px; font-size: 10px; }
 }
+
+/* ---------- bottom bar clearance & small fixes ---------- */
+body { padding-bottom: 96px; }
+@media (min-width: 900px) { body { padding-bottom: 0; } }
+.site-footer { margin-bottom: 0; }
+.avatar { font-size: 22px; }
