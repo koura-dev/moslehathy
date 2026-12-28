@@ -378,6 +378,7 @@
   /* --------------------------------------------------------------- chrome */
   var NAV = [
     { href: 'index.html', label: 'الرئيسية', key: 'home' },
+    { href: 'services.html', label: 'الخدمات', key: 'services' },
     { href: 'pros.html', label: 'الفنيين', key: 'pros' },
     { href: 'orders.html', label: 'طلباتي', key: 'orders' },
     { href: 'profile.html', label: 'حسابي', key: 'profile' }
@@ -452,9 +453,9 @@
             '<p>منصة تجمع العميل بالصنايعي: اختار الخدمة، حدد الميعاد، وتابع طلبك من الموبايل.</p>' +
           '</div>' +
           '<div class="footer-cols">' +
-            '<div class="footer-col"><h3>المنصة</h3><a href="index.html">الرئيسية</a><a href="pros.html">الفنيين</a><a href="index.html#how">إزاي بنشتغل</a></div>' +
+            '<div class="footer-col"><h3>المنصة</h3><a href="index.html">الرئيسية</a><a href="services.html">الخدمات</a><a href="pros.html">الفنيين</a><a href="how.html">إزاي بنشتغل</a><a href="areas.html">مناطق الخدمة</a></div>' +
             '<div class="footer-col"><h3>حسابك</h3><a href="login.html">تسجيل الدخول</a><a href="signup.html">حساب جديد</a><a href="orders.html">طلباتي</a></div>' +
-            '<div class="footer-col"><h3>مساعدة</h3><a href="index.html#faq">أسئلة شائعة</a><a href="profile.html">الملف الشخصي</a><a href="booking.html">احجز خدمة</a></div>' +
+            '<div class="footer-col"><h3>مساعدة</h3><a href="faq.html">أسئلة شائعة</a><a href="contact.html">تواصل معنا</a><a href="join.html">انضم كفني</a><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط</a><a href="data-deletion.html">حذف البيانات</a></div>' +
           '</div>' +
         '</div>' +
         '<div class="footer-bottom">' +
