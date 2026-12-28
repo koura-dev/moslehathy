@@ -222,6 +222,15 @@
   }
   var ICON_MAP = { pipe: 'plumb', bolt: 'elec', ac: 'ac', saw: 'carp', roller: 'paint', window: 'alu', trowel: 'plaster', sparkle: 'clean' };
   function craftIcon(name) { return ICON_MAP[name] || name || 'wrench'; }
+  /* الـ API بيرجّع craft كنص في الحجوزات، وكـ object في /workers — بنتعامل مع الاتنين */
+  function craftName(c) {
+    if (!c) return '';
+    return typeof c === 'string' ? c : (c.name_ar || c.slug || '');
+  }
+  function craftIconOf(c) {
+    if (!c) return 'wrench';
+    return craftIcon(typeof c === 'string' ? null : c.icon);
+  }
   function initials(name) { return String(name || '؟').trim().charAt(0) || '؟'; }
   function avatarColor(seed) {
     var s = String(seed || ''), h = 0;
@@ -908,10 +917,10 @@
     function orderCard(b) {
       var card = el('article', 'order-card');
       var top = el('div', 'order-top');
-      var ib = el('div', 'ico-badge'); ib.appendChild(icon(craftIcon(b.worker && b.worker.craft && b.worker.craft.icon)));
+      var ib = el('div', 'ico-badge'); ib.appendChild(icon(craftIconOf(b.worker && b.worker.craft)));
       top.appendChild(ib);
       var title = el('div', 'order-title');
-      var cname = (b.worker && b.worker.craft && b.worker.craft.name_ar) || 'خدمة';
+      var cname = craftName(b.worker && b.worker.craft) || 'خدمة';
       title.appendChild(el('b', null, cname + ' — ' + b.code));
       title.appendChild(el('span', null, 'اتعمل في ' + new Date(b.created_at).toLocaleDateString('ar-EG')));
       top.appendChild(title);
@@ -1110,10 +1119,10 @@
         list.forEach(function (b) {
           var card = el('article', 'order-card');
           var top = el('div', 'order-top');
-          var ib = el('div', 'ico-badge'); ib.appendChild(icon(craftIcon(b.worker && b.worker.craft && b.worker.craft.icon)));
+          var ib = el('div', 'ico-badge'); ib.appendChild(icon(craftIconOf(b.worker && b.worker.craft)));
           top.appendChild(ib);
           var title = el('div', 'order-title');
-          title.appendChild(el('b', null, ((b.worker && b.worker.craft && b.worker.craft.name_ar) || 'خدمة') + ' — ' + b.code));
+          title.appendChild(el('b', null, (craftName(b.worker && b.worker.craft) || 'خدمة') + ' — ' + b.code));
           title.appendChild(el('span', null, b.scheduled_date + ' — ' + String(b.scheduled_slot).replace('-', ' — ')));
           top.appendChild(title);
           var st = STATUS[b.status] || { label: b.status, cls: '' };
