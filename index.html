@@ -237,7 +237,9 @@
         a.href = 'pro.html?id=' + encodeURIComponent(w.id);
         a.innerHTML = '';
         var top = document.createElement('div'); top.className = 'pro-card-top';
-        var av = document.createElement('div'); av.className = 'avatar'; av.textContent = w.initial;
+        var av;
+        if (w.avatar_url) { av = document.createElement('img'); av.className = 'avatar-img av-md'; av.src = w.avatar_url; av.alt = ''; av.loading = 'lazy'; }
+        else { av = document.createElement('div'); av.className = 'avatar av-md'; av.textContent = w.initial; av.style.background = w.tone[0]; av.style.color = w.tone[1]; }
         if (w.available) { var b = document.createElement('span'); b.className = 'badge'; b.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg>'; av.appendChild(b); }
         var meta = document.createElement('div'); meta.className = 'pro-meta';
         var n = document.createElement('strong'); n.textContent = w.name; meta.appendChild(n);

@@ -223,6 +223,38 @@
   var ICON_MAP = { pipe: 'plumb', bolt: 'elec', ac: 'ac', saw: 'carp', roller: 'paint', window: 'alu', trowel: 'plaster', sparkle: 'clean' };
   function craftIcon(name) { return ICON_MAP[name] || name || 'wrench'; }
   /* الـ API بيرجّع craft كنص في الحجوزات، وكـ object في /workers — بنتعامل مع الاتنين */
+
+  /* لون الأفاتار بيتحدد من القسم — نفس عائلة ألوان الأيقونات */
+  var CRAFT_TONE = {
+    sabaka: ['#DBEAFE', '#1D4ED8'],
+    kahraba: ['#FFEDD5', '#C2410C'],
+    takyeef: ['#CCFBF1', '#0F766E'],
+    nagara: ['#FDE8D7', '#9A3412'],
+    dehanat: ['#EDE9FE', '#6D28D9'],
+    aluminum: ['#E2E8F0', '#334155'],
+    mahara: ['#FEE2E2', '#B91C1C'],
+    tanzif: ['#DCFCE7', '#15803D']
+  };
+  function craftTone(slug) { return CRAFT_TONE[slug] || ['#E8EDF5', '#1E293B']; }
+  function avatarEl(w, size) {
+    var a;
+    if (w.avatar_url) {
+      a = el('img', 'avatar-img');
+      a.src = w.avatar_url;
+      a.alt = '';
+      a.loading = 'lazy';
+    } else {
+      a = el('div', 'avatar', initials(w.full_name));
+      var tone = craftTone(w.craft && w.craft.slug);
+      a.style.background = tone[0];
+      a.style.color = tone[1];
+    }
+    if (size) a.classList.add('av-' + size);
+    if (w.is_available !== false) {
+      var bg = el('span', 'badge'); bg.appendChild(icon('check')); a.appendChild(bg);
+    }
+    return a;
+  }
   function craftName(c) {
     if (!c) return '';
     return typeof c === 'string' ? c : (c.name_ar || c.slug || '');
@@ -630,8 +662,7 @@
       list.forEach(function (w) {
         var card = el('article', 'pro-card');
         var top = el('div', 'pro-card-top');
-        var av = el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name));
-        if (w.is_available) { var bg = el('span', 'badge'); bg.appendChild(icon('check')); av.appendChild(bg); }
+        var av = avatarEl(w, 'md');
         var meta = el('div', 'pro-meta');
         meta.appendChild(el('strong', null, w.full_name));
         meta.appendChild(el('span', null, w.craft.name_ar + ' · ' + (w.area || '') + (w.governorate ? '، ' + w.governorate : '')));
@@ -675,9 +706,7 @@
     getWorker(param('id')).then(function (w) {
       host.innerHTML = '';
       var hero = el('div', 'profile-hero');
-      var av = el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name));
-      var badge = el('span', 'badge'); badge.appendChild(icon('check')); av.appendChild(badge);
-      hero.appendChild(av);
+      hero.appendChild(avatarEl(w, 'xl'));
       var info = el('div');
       info.appendChild(el('h1', null, w.full_name));
       var sub = el('div', 'sub');
@@ -1217,7 +1246,7 @@
       list.forEach(function (w) {
         var card = el('article', 'pro-card');
         var top = el('div', 'pro-card-top');
-        var av = el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name));
+        var av = avatarEl(w, 'md');
         var meta = el('div', 'pro-meta');
         meta.appendChild(el('strong', null, w.full_name));
         meta.appendChild(el('span', null, (w.area || '') + (w.governorate ? '، ' + w.governorate : '')));
@@ -1297,7 +1326,8 @@
           return {
             id: w.id, name: w.full_name, craft: w.craft.name_ar, area: w.area || w.governorate,
             rating: arNum(w.rating), price: arNum(w.min_price_egp), initial: initials(w.full_name),
-            available: w.is_available !== false
+            available: w.is_available !== false, craftSlug: w.craft.slug, avatar_url: w.avatar_url || '',
+            tone: craftTone(w.craft && w.craft.slug)
           };
         }));
       }).catch(function () { cb(null); });

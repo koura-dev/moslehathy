@@ -629,3 +629,17 @@ html[data-theme='dark'] .page-hero { background: linear-gradient(180deg, #101A2B
 
 .cta2 h2, .cta2 h2 * { color: #fff; }
 .cta2 p { color: #C7D2E3; }
+
+/* ---------- أفاتار الفني ---------- */
+.avatar, .avatar-img {
+  border-radius: 50% !important;
+  display: grid; place-items: center;
+  font-family: var(--font-heading); font-weight: 800;
+  position: relative; flex: none; overflow: visible;
+  object-fit: cover;
+}
+.avatar.av-md, .avatar-img.av-md { width: 48px; height: 48px; font-size: 20px; }
+.avatar.av-xl, .avatar-img.av-xl { width: 76px; height: 76px; font-size: 30px; }
+.avatar .badge { position: absolute; inset-inline-end: -2px; bottom: -2px; width: 18px; height: 18px; }
+.avatar .badge svg { width: 10px; height: 10px; }
+html[data-theme='dark'] .avatar { filter: brightness(.92) saturate(1.1); }
