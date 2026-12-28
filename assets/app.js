@@ -1080,7 +1080,13 @@
           who.appendChild(el('div', 'avatar ' + avatarColor(w.id), initials(w.full_name)));
           var t = el('div');
           t.appendChild(el('b', null, w.full_name));
-          t.appendChild(el('span', null, w.craft.name_ar + ' · ' + (w.area || w.governorate || '') + ' · من ' + arNum(w.min_price_egp) + ' ج.م'));
+          var craftLabel = craftName(w.craft);
+          if (!craftLabel && w.crafts) {
+            craftLabel = (Array.isArray(w.crafts) ? w.crafts : [w.crafts]).map(function (c) { return craftName(c); }).filter(Boolean).join('، ');
+          }
+          var bits = [craftLabel, w.area || w.governorate || ''];
+          if (w.min_price_egp != null) bits.push('من ' + arNum(w.min_price_egp) + ' ج.م');
+          t.appendChild(el('span', null, bits.filter(Boolean).join(' · ')));
           who.appendChild(t); row.appendChild(who);
           var acts = el('div', 'order-actions');
           var ver = el('button', 'btn btn-sm ' + (w.is_verified === false ? 'btn-navy' : 'btn-primary'), w.is_verified === false ? 'توثيق' : 'موثق');
@@ -1134,7 +1140,8 @@
           });
           card.appendChild(rows);
           var acts = el('div', 'order-actions');
-          ['accepted', 'on_the_way', 'done', 'cancelled'].forEach(function (s) {
+          var NEXT = { waiting: ['accepted', 'cancelled'], accepted: ['on_the_way', 'cancelled'], on_the_way: ['done'], done: [], cancelled: [] };
+          (NEXT[b.status] || []).forEach(function (s) {
             var btn = el('button', 'btn btn-sm ' + (s === b.status ? 'btn-primary' : 'btn-navy'), STATUS[s].label);
             btn.type = 'button';
             btn.addEventListener('click', function () {
