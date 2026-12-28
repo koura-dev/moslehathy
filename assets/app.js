@@ -351,12 +351,6 @@
     saveDb(d);
     return Promise.resolve({ ok: true });
   }
-  function localReviews() {
-    try { return JSON.parse(localStorage.getItem('moslehathy.reviews') || '{}'); } catch (e) { return {}; }
-  }
-  function saveLocalReview(code, rating) {
-    try { var m = localReviews(); m[code] = rating; localStorage.setItem('moslehathy.reviews', JSON.stringify(m)); } catch (e) {}
-  }
   function reviewBooking(id, rating, comment) {
     if (online()) return apiFetch('/bookings/' + encodeURIComponent(id) + '/review', { method: 'POST', body: { rating: rating, comment: comment || '' } });
     var d = db();
@@ -960,8 +954,8 @@
       });
       card.appendChild(rows);
 
-      var localRate = localReviews()[b.code];
-      var shownRating = b.review ? b.review.rating : localRate;
+      /* التقييم بييجي من الـ API: null لو ماتقيّمش */
+      var shownRating = b.review ? b.review.rating : null;
       if (shownRating) {
         var doneRow = el('div', 'rating-done');
         doneRow.appendChild(el('span', null, 'تقييمك:'));
@@ -996,18 +990,8 @@
             if (!stars) { toast('اختار عدد النجوم الأول', 'error'); return; }
             var done = busy(save, 'بنحفظ…');
             reviewBooking(b.id, stars, note.value).then(function () {
-              saveLocalReview(b.code, stars);
               toast('شكراً على تقييمك'); PAGES.orders();
-            }).catch(function (err) {
-              done();
-              if (err && err.code === 'already_reviewed') {
-                saveLocalReview(b.code, stars);
-                toast('الطلب ده اتقيّم قبل كده — بنعرض تقييمك');
-                PAGES.orders();
-                return;
-              }
-              fail(err);
-            });
+            }).catch(function (err) { done(); fail(err); });
           });
           box.appendChild(row); box.appendChild(note); box.appendChild(save);
           card.appendChild(box); rateBtn.remove();
