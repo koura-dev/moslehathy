@@ -626,3 +626,6 @@ html[data-theme='dark'] .page-hero { background: linear-gradient(180deg, #101A2B
   .site-footer { padding-bottom: 120px; }
   .legal-note { margin-bottom: 8px; }
 }
+
+.cta2 h2, .cta2 h2 * { color: #fff; }
+.cta2 p { color: #C7D2E3; }
