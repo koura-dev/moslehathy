@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول — المصلحتي</title>
+<meta name="description" content="ادخل على حسابك في منصة المصلحتي وتابع طلباتك.">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="assets/img/favicon-32-navy.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script src="assets/config.js"></script>
+<script>try{var t=localStorage.getItem('moslehathy.theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="login">
+<div id="app-header"></div>
+<main class="page">
+  <div class="container">
+
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>تسجيل الدخول</span></div>
+      <h1>تسجيل الدخول</h1>
+      <p>ادخل بحسابك عشان تتابع طلباتك وتحجز فني بسرعة.</p>
+    </div>
+
+    <div class="auth-wrap">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="ico-badge"><svg aria-hidden="true"><use href="#i-lock"/></svg></div>
+          <h2>بيانات الحساب</h2>
+        </div>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginId">الإيميل أو رقم الموبايل</label>
+            <div class="input-wrap">
+              <svg class="in-ico" aria-hidden="true"><use href="#i-mail"/></svg>
+              <input class="input" id="loginId" name="loginId" type="text" autocomplete="username" placeholder="name@mail.com أو 01012345678">
+            </div>
+            <span class="err"></span>
+          </div>
+          <div class="field">
+            <label for="loginPass">كلمة السر</label>
+            <div class="input-wrap">
+              <svg class="in-ico" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input class="input" id="loginPass" name="loginPass" type="password" autocomplete="current-password" placeholder="••••••">
+            </div>
+            <span class="err"></span>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-block" id="loginBtn" type="submit">دخول</button>
+          </div>
+        </form>
+        <p class="auth-switch">معندكش حساب؟ <a href="signup.html">اعمل حساب جديد</a></p>
+      </section>
+
+      <aside class="auth-aside">
+        <h2>ليه تعمل حساب؟</h2>
+        <ul class="auth-list">
+          <li><svg aria-hidden="true"><use href="#i-calendar"/></svg><span>تحجز ميعاد في دقيقة وتحتفظ بكل مواعيدك في مكان واحد.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-list"/></svg><span>تتابع حالة كل طلب من أول التأكيد لحد ما الفني يخلص.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-shield"/></svg><span>بياناتك محفوظة، ومفيش أي دفع أونلاين في النسخة دي.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+  </div>
+</main>
+<div id="app-footer"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

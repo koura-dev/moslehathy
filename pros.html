@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفنيين — المصلحتي</title>
+<meta name="description" content="اختار الصنايعي المناسب في محافظتك بالسعر والتقييم.">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="assets/img/favicon-32-navy.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script src="assets/config.js"></script>
+<script>try{var t=localStorage.getItem('moslehathy.theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="pros">
+<div id="app-header"></div>
+<main class="page">
+  <div class="container">
+
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>الفنيين</span></div>
+      <h1>الفنيين المتاحين</h1>
+      <p>كل فني هنا متحقق من هويته، وبسعر معلن قبل الحجز.</p>
+    </div>
+
+    <div class="filters">
+      <div class="search-wrap">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input class="input" id="proSearch" type="search" placeholder="ابحث باسم الفني أو المنطقة أو الخدمة">
+      </div>
+      <select class="select" id="proCraft" aria-label="القسم">
+        <option value="">كل الأقسام</option>
+        <option value="plumb">سباكة</option>
+        <option value="elec">كهرباء</option>
+        <option value="ac">تكييف وتبريد</option>
+        <option value="carp">نجارة</option>
+        <option value="paint">نقاشة ودهانات</option>
+        <option value="alu">ألومنيوم</option>
+        <option value="plaster">محارة وترميم</option>
+        <option value="clean">تنظيف</option>
+      </select>
+      <select class="select" id="proArea" aria-label="المنطقة">
+        <option value="">كل المناطق</option>
+      </select>
+      <select class="select" id="proRate" aria-label="التقييم">
+        <option value="">أي تقييم</option>
+        <option value="4.5">٤.٥ نجوم وأعلى</option>
+        <option value="4.8">٤.٨ نجوم وأعلى</option>
+      </select>
+      <select class="select" id="proPrice" aria-label="السعر">
+        <option value="">أي سعر</option>
+        <option value="150">حتى ١٥٠ ج.م</option>
+        <option value="200">حتى ٢٠٠ ج.م</option>
+        <option value="260">حتى ٢٦٠ ج.م</option>
+      </select>
+      <select class="select" id="proSort" aria-label="الترتيب">
+        <option value="rate">الأعلى تقييماً</option>
+        <option value="price">الأرخص أولاً</option>
+        <option value="jobs">الأكثر شغلانة</option>
+      </select>
+      <div class="chip" id="proCount" style="justify-self:start">…</div>
+    </div>
+
+    <div class="pro-grid" id="prosGrid"></div>
+
+  </div>
+</main>
+<div id="app-footer"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

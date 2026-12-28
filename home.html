@@ -91,7 +91,8 @@
       <path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>
       <path d="M9.5 21v-6h5v6"/>
     </symbol>
-  </defs>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.4 7.5-5.4s6.6 1.8 7.5 5.4"/></symbol>
+</defs>
 </svg>
 
 <!-- ============ header ============ -->
@@ -105,8 +106,14 @@
     <nav class="nav-links" aria-label="التنقل الرئيسي">
       <a href="#services">الخدمات</a>
       <a href="#how">إزاي بنشتغل</a>
-      <a href="#pros">الفنيين</a>
+      <a href="pros.html">الفنيين</a>
       <a href="#faq">أسئلة شائعة</a>
+    </nav>
+    <nav class="mobile-nav" aria-label="تنقل سريع">
+      <a href="index.html"><svg aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></a>
+      <a href="pros.html"><svg aria-hidden="true"><use href="#i-wrench"/></svg><span>الفنيين</span></a>
+      <a href="orders.html"><svg aria-hidden="true"><use href="#i-list"/></svg><span>طلباتي</span></a>
+      <a href="profile.html"><svg aria-hidden="true"><use href="#i-user"/></svg><span>حسابي</span></a>
     </nav>
 
     <div class="header-actions">
@@ -120,8 +127,8 @@
           <span class="tt-ico tt-ico-moon"><svg aria-hidden="true"><use href="#i-moon"/></svg></span>
         </span>
       </button>
-      <a class="btn btn-sm btn-login" href="#" data-demo="تسجيل الدخول جزء من النسخة الكاملة للمنصة.">تسجيل الدخول</a>
-      <a class="btn btn-sm btn-primary btn-cta" href="#services">اطلب صنايعي</a>
+      <a class="btn btn-sm btn-login" href="login.html">تسجيل الدخول</a>
+      <a class="btn btn-sm btn-primary btn-cta" href="pros.html">اطلب صنايعي</a>
     </div>
   </div>
 </header>
@@ -134,7 +141,7 @@
       <h1 class="h1">بيتك محتاج صنايعي؟<br>إحنا بنجيبهولك <span class="accent">لباب البيت</span></h1>
       <p class="lead">سباكة، كهرباء، تكييف، نجارة وأكتر. تختار الخدمة، تحدد الميعاد والعنوان، والفني يوصلك — بأسعار معلنة قبل الحجز ومتابعة لكل طلب.</p>
       <div class="hero-actions">
-        <a class="btn btn-white btn-lg" href="#services">اطلب صنايعي دلوقتي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-white btn-lg" href="pros.html">اطلب صنايعي دلوقتي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost-hero btn-lg" href="#how">إزاي بنشتغل</a>
       </div>
       <div class="hero-stats">
@@ -185,35 +192,35 @@
     </div>
 
     <div class="crafts">
-      <article class="craft">
+      <article class="craft" data-craft="plumb">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-wrench"/></svg></span>
         <b>سباكة</b><span>تسليك مواسير، تركيب سخان، إصلاح تسريبات</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="elec">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-bolt"/></svg></span>
         <b>كهرباء</b><span>أعطال، لوحات، تركيب إضاءة ومفاتيح</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="ac">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-snow"/></svg></span>
         <b>تكييف وتبريد</b><span>تركيب، صيانة، تنظيف وحدات</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="carp">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-saw"/></svg></span>
         <b>نجارة</b><span>أبواب، مطابخ، إصلاحات خشب</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="paint">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-roller"/></svg></span>
         <b>نقاشة ودهانات</b><span>دهان حوائط، معجون، ورق حائط</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="alu">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-frame"/></svg></span>
         <b>ألومنيوم</b><span>شبابيك، بلكونات، سلك وقطاعات</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="plaster">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-trowel"/></svg></span>
         <b>محارة وترميم</b><span>محارة، سيراميك، ترميم حوائط</span>
       </article>
-      <article class="craft">
+      <article class="craft" data-craft="clean">
         <span class="craft-ico"><svg aria-hidden="true"><use href="#i-broom"/></svg></span>
         <b>تنظيف</b><span>شقق، سجاد، خزانات ومجالس</span>
       </article>
@@ -276,7 +283,7 @@
         <div class="pro-tags"><span class="tag">تسليك مواسير</span><span class="tag">سخانات</span><span class="tag">تسريبات</span></div>
         <div class="pro-foot">
           <span class="avail">متاح النهاردة</span>
-          <a class="btn btn-sm" href="#" data-demo="دي بيانات توضيحية — حجز الفنيين الحقيقيين جاي مع النسخة الكاملة.">شوف البروفايل</a>
+          <a class="btn btn-sm" href="pro.html">شوف البروفايل</a>
         </div>
       </article>
 
@@ -292,7 +299,7 @@
         <div class="pro-tags"><span class="tag">لوحات كهرباء</span><span class="tag">إضاءة</span><span class="tag">أعطال</span></div>
         <div class="pro-foot">
           <span class="avail">متاح النهاردة</span>
-          <a class="btn btn-sm" href="#" data-demo="دي بيانات توضيحية — حجز الفنيين الحقيقيين جاي مع النسخة الكاملة.">شوف البروفايل</a>
+          <a class="btn btn-sm" href="pro.html">شوف البروفايل</a>
         </div>
       </article>
 
@@ -308,7 +315,7 @@
         <div class="pro-tags"><span class="tag">تركيب تكييف</span><span class="tag">صيانة</span><span class="tag">تنظيف</span></div>
         <div class="pro-foot">
           <span class="avail">متاح بكرة</span>
-          <a class="btn btn-sm" href="#" data-demo="دي بيانات توضيحية — حجز الفنيين الحقيقيين جاي مع النسخة الكاملة.">شوف البروفايل</a>
+          <a class="btn btn-sm" href="pro.html">شوف البروفايل</a>
         </div>
       </article>
     </div>
@@ -432,17 +439,17 @@
           <b>المنصة</b>
           <a href="#services">الخدمات</a>
           <a href="#how">إزاي بنشتغل</a>
-          <a href="#pros">الفنيين</a>
+          <a href="pros.html">الفنيين</a>
         </div>
         <div class="footer-col">
           <b>للفنيين</b>
-          <a href="#" data-demo="التقديم للفنيين جاي مع النسخة الكاملة.">انضم كفني</a>
+          <a href="signup.html">انضم كفني</a>
           <a href="#faq">شروط الانضمام</a>
         </div>
         <div class="footer-col">
           <b>المساعدة</b>
           <a href="#faq">أسئلة شائعة</a>
-          <a href="#" data-demo="الدعم بيتفتح في النسخة الكاملة.">تواصل مع الدعم</a>
+          <a href="mailto:support@elmoslehathy.com">تواصل مع الدعم</a>
         </div>
       </div>
     </div>
@@ -456,7 +463,7 @@
 <!-- ============ mobile action bar ============ -->
 <div class="action-bar">
   <div class="ab-note">نسخة عرض<br>توضيحية</div>
-  <a class="btn btn-primary" href="#services">اطلب صنايعي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a class="btn btn-primary" href="pros.html">اطلب صنايعي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </div>
 
 <!-- ============ toast ============ -->
@@ -512,13 +519,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3200);
   }
-
-  document.addEventListener('click', function (event) {
-    var el = event.target.closest('[data-demo]');
-    if (!el) return;
-    event.preventDefault();
-    showToast(el.getAttribute('data-demo'));
-  });
 
   /* ---------- accordion: one open at a time ---------- */
   var items = document.querySelectorAll('.qa');

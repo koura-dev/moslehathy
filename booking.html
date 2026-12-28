@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجز خدمة — المصلحتي</title>
+<meta name="description" content="اختار اليوم والميعاد والعنوان وأكد حجزك.">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="assets/img/favicon-32-navy.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script src="assets/config.js"></script>
+<script>try{var t=localStorage.getItem('moslehathy.theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="booking">
+<div id="app-header"></div>
+<main class="page">
+  <div class="container">
+
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="pros.html">الفنيين</a><span>/</span><span>حجز</span></div>
+      <h1>احجز خدمة</h1>
+      <p>اختار القسم والفني، حدد الميعاد، وسيب الباقي علينا.</p>
+    </div>
+
+    <form id="bookingForm" novalidate>
+      <div class="booking-grid">
+        <div style="display:grid;gap:18px">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="ico-badge"><svg aria-hidden="true"><use href="#i-wrench"/></svg></div>
+              <h2>الخدمة والفني</h2>
+            </div>
+            <div class="form-row two">
+              <div class="field">
+                <label for="bkCraft">القسم</label>
+                <select class="select" id="bkCraft"></select>
+                <span class="err"></span>
+              </div>
+              <div class="field">
+                <label for="bkPro">الفني</label>
+                <select class="select" id="bkPro">
+                  <option value="">أي فني متاح</option>
+                </select>
+                <span class="hint">لو مش فارقة معاك، هنختار فني متاح في الميعاد.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="ico-badge"><svg aria-hidden="true"><use href="#i-calendar"/></svg></div>
+              <h2>الميعاد</h2>
+            </div>
+            <div class="field">
+              <label>اختار اليوم</label>
+              <div class="day-grid" id="bkDays"></div>
+              <span class="err"></span>
+            </div>
+            <div class="field">
+              <label>اختار الساعة</label>
+              <div class="slot-grid" id="bkSlots"></div>
+              <span class="err"></span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="ico-badge"><svg aria-hidden="true"><use href="#i-pin"/></svg></div>
+              <h2>العنوان</h2>
+            </div>
+            <div class="field">
+              <label for="bkAddress">العنوان بالتفصيل</label>
+              <textarea class="textarea" id="bkAddress" placeholder="مثال: ١٢ شارع مصطفى النحاس، عمارة ٥، الدور ٣، شقة ٧ — مدينة نصر"></textarea>
+              <span class="err"></span>
+            </div>
+            <div class="field">
+              <label for="bkNotes">ملاحظات للفني <span class="hint">(اختياري)</span></label>
+              <textarea class="textarea" id="bkNotes" placeholder="مثال: السخان بيسرب من تحت، الدور الخامس فيه أسانسير"></textarea>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel summary">
+          <div class="panel-head">
+            <div class="ico-badge"><svg aria-hidden="true"><use href="#i-card"/></svg></div>
+            <h2>ملخص الطلب</h2>
+          </div>
+          <div class="sum-row"><span>الخدمة</span><span id="sumCraft">—</span></div>
+          <div class="sum-row"><span>الفني</span><span id="sumPro">أي فني متاح</span></div>
+          <div class="sum-row"><span>اليوم</span><span id="sumDate">—</span></div>
+          <div class="sum-row"><span>الميعاد</span><span id="sumSlot">—</span></div>
+          <div class="sum-row total"><span>سعر الزيارة</span><b id="bkPrice">0 ج.م</b></div>
+          <div class="form-note" style="margin:2px 0 0">
+            <svg aria-hidden="true"><use href="#i-info"/></svg>
+            <span>الدفع كاش بعد إتمام الشغل. مفيش أي دفع أونلاين، والإلغاء مجاني قبل ٣ ساعات من الميعاد.</span>
+          </div>
+          <button class="btn btn-primary btn-block" id="bkSubmit" type="submit">تأكيد الحجز</button>
+        </aside>
+      </div>
+    </form>
+
+  </div>
+</main>
+<div id="app-footer"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

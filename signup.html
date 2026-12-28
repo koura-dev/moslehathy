@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حساب جديد — المصلحتي</title>
+<meta name="description" content="اعمل حساب في المصلحتي واحجز صنايعي لباب بيتك.">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="assets/img/favicon-32-navy.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script src="assets/config.js"></script>
+<script>try{var t=localStorage.getItem('moslehathy.theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="signup">
+<div id="app-header"></div>
+<main class="page">
+  <div class="container">
+
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>حساب جديد</span></div>
+      <h1>اعمل حساب جديد</h1>
+      <p>دقيقة واحدة وتقدر تحجز أي فني في أي وقت.</p>
+    </div>
+
+    <div class="auth-wrap">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="ico-badge"><svg aria-hidden="true"><use href="#i-user"/></svg></div>
+          <h2>بياناتك</h2>
+        </div>
+        <form id="signupForm" novalidate>
+          <div class="field">
+            <label for="suName">الاسم بالكامل</label>
+            <input class="input" id="suName" name="name" type="text" autocomplete="name" placeholder="محمد أحمد علي">
+            <span class="err"></span>
+          </div>
+          <div class="form-row two">
+            <div class="field">
+              <label for="suEmail">الإيميل</label>
+              <input class="input" id="suEmail" name="email" type="email" autocomplete="email" placeholder="name@mail.com" dir="ltr">
+              <span class="err"></span>
+            </div>
+            <div class="field">
+              <label for="suPhone">رقم الموبايل</label>
+              <input class="input" id="suPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" dir="ltr">
+              <span class="err"></span>
+            </div>
+          </div>
+          <div class="form-row two">
+            <div class="field">
+              <label for="suCity">المحافظة</label>
+              <select class="select" id="suCity" name="city">
+                <option value="">اختار المحافظة</option>
+              <option value="القاهرة">القاهرة</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الإسكندرية">الإسكندرية</option>
+              <option value="القليوبية">القليوبية</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="الدقهلية">الدقهلية</option>
+              <option value="الغربية">الغربية</option>
+              <option value="المنوفية">المنوفية</option>
+              <option value="البحيرة">البحيرة</option>
+              <option value="كفر الشيخ">كفر الشيخ</option>
+              <option value="دمياط">دمياط</option>
+              <option value="بورسعيد">بورسعيد</option>
+              <option value="الإسماعيلية">الإسماعيلية</option>
+              <option value="السويس">السويس</option>
+              <option value="شمال سيناء">شمال سيناء</option>
+              <option value="جنوب سيناء">جنوب سيناء</option>
+              <option value="بني سويف">بني سويف</option>
+              <option value="الفيوم">الفيوم</option>
+              <option value="المنيا">المنيا</option>
+              <option value="أسيوط">أسيوط</option>
+              <option value="سوهاج">سوهاج</option>
+              <option value="قنا">قنا</option>
+              <option value="الأقصر">الأقصر</option>
+              <option value="أسوان">أسوان</option>
+              <option value="البحر الأحمر">البحر الأحمر</option>
+              <option value="الوادي الجديد">الوادي الجديد</option>
+              <option value="مطروح">مطروح</option>
+              </select>
+              <span class="err"></span>
+            </div>
+            <div class="field">
+              <label for="suPass">كلمة السر</label>
+              <input class="input" id="suPass" name="password" type="password" autocomplete="new-password" placeholder="٦ حروف على الأقل">
+              <span class="hint">٦ حروف أو أرقام على الأقل.</span>
+              <span class="err"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="suAgree" style="display:flex;gap:8px;align-items:center;font-weight:500">
+              <input type="checkbox" id="suAgree" style="width:16px;height:16px;accent-color:#F97316">
+              <span>أوافق على شروط الاستخدام وسياسة الخصوصية</span>
+            </label>
+            <span class="err"></span>
+          </div>
+          <div class="form-note">
+            <svg aria-hidden="true"><use href="#i-shield"/></svg>
+            <span>بنسأل على أقل بيانات ممكنة، ورقمك بيستخدم لتأكيد الميعاد بس. مفيش أي دفع أونلاين في النسخة دي.</span>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-block" id="signupBtn" type="submit">إنشاء الحساب</button>
+          </div>
+        </form>
+        <p class="auth-switch">عندك حساب؟ <a href="login.html">ادخل من هنا</a></p>
+      </section>
+
+      <aside class="auth-aside">
+        <h2>إيه اللي بتقدر تعمله؟</h2>
+        <ul class="auth-list">
+          <li><svg aria-hidden="true"><use href="#i-search"/></svg><span>تشوف الفنيين المتاحين في محافظتك بالسعر والتقييم.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-clock"/></svg><span>تختار اليوم والميعاد اللي يناسبك، وتعدّل بياناتك وقت ما تحب.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>تقيّم الشغل بعد ما يخلص، وتشوف تقييمات غيرك.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+  </div>
+</main>
+<div id="app-footer"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
