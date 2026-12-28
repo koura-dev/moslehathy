@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصلحتي — صنايعي شاطر لباب بيتك</title>
+<meta name="description" content="المصلحتي منصة خدمات منزلية: سباكة، كهرباء، تكييف، نجارة وأكتر. تختار الخدمة وتحدد الميعاد والفني يوصلك. نسخة عرض توضيحية.">
+<meta name="theme-color" content="#0F172A">
+<link rel="icon" href="assets/img/favicon-32-navy.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+
+<!-- ============ icon sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    </symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 2 4.09 12.97a1 1 0 0 0 .77 1.63H11l-1 7.4 8.91-10.97a1 1 0 0 0-.77-1.63H13z"/>
+    </symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5 4.2 17.5"/>
+      <path d="M12 6.5 9.4 4M12 6.5 14.6 4M12 17.5 9.4 20M12 17.5l2.6 2.5"/>
+    </symbol>
+    <symbol id="i-saw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7h13l5 5-4 4H7a4 4 0 0 1-4-4z"/>
+      <path d="M7 7v4M11 7v4M15 7v4"/>
+    </symbol>
+    <symbol id="i-roller" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="12" height="6" rx="2"/>
+      <path d="M15 7h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-6v2"/>
+      <rect x="10.5" y="16" width="3" height="5" rx="1.2"/>
+    </symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="2"/>
+      <path d="M12 3.5v17M3.5 12h17"/>
+    </symbol>
+    <symbol id="i-trowel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 3.5 11.5h17z"/>
+      <path d="M12 11.5V19a2 2 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.5 3.5 9 10"/>
+      <path d="M4.5 19.5 9 10l5 5-4.5 4.5a3.54 3.54 0 0 1-5 0 3.54 3.54 0 0 1 0-5z"/>
+      <path d="M14 15.5 20 9.5"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor">
+      <path d="m12 2.6 2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.44 6.19 20.5 7.3 14.03 2.6 9.45l6.5-.95z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-3.6 8-9.6V5.4L12 2.5 4 5.4v7c0 6 8 9.6 8 9.6z"/>
+      <path d="m8.8 11.8 2.2 2.2 4.2-4.2"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7.5V12l3 1.8"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.6 13.4 12 22 2.5 12.5V3h9.5l8.6 8.6a2 2 0 0 1 0 1.8z"/>
+      <circle cx="7.5" cy="7.5" r="1.4"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.6L3 21l1.7-5.1A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4.2"/>
+      <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5.5M12 7.8v.4"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>
+      <path d="M9.5 21v-6h5v6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ header ============ -->
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="المصلحتي — الرئيسية">
+      <img class="lockup lockup-light" src="assets/img/lockup-light.png" alt="المصلحتي — خدمات منزلية" width="133" height="42">
+      <img class="lockup lockup-dark" src="assets/img/lockup-dark.png" alt="المصلحتي — خدمات منزلية" width="133" height="42">
+    </a>
+
+    <nav class="nav-links" aria-label="التنقل الرئيسي">
+      <a href="#services">الخدمات</a>
+      <a href="#how">إزاي بنشتغل</a>
+      <a href="#pros">الفنيين</a>
+      <a href="#faq">أسئلة شائعة</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع الليلي">
+        <span class="tt-track">
+          <svg aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg aria-hidden="true"><use href="#i-moon"/></svg>
+        </span>
+        <span class="tt-knob">
+          <span class="tt-ico tt-ico-sun"><svg aria-hidden="true"><use href="#i-sun"/></svg></span>
+          <span class="tt-ico tt-ico-moon"><svg aria-hidden="true"><use href="#i-moon"/></svg></span>
+        </span>
+      </button>
+      <a class="btn btn-sm btn-login" href="#" data-demo="تسجيل الدخول جزء من النسخة الكاملة للمنصة.">تسجيل الدخول</a>
+      <a class="btn btn-sm btn-primary btn-cta" href="#services">اطلب صنايعي</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ hero ============ -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="hero-badge"><span class="dot"></span> نسخة عرض توضيحية للمنصة</span>
+      <h1 class="h1">بيتك محتاج صنايعي؟<br>إحنا بنجيبهولك <span class="accent">لباب البيت</span></h1>
+      <p class="lead">سباكة، كهرباء، تكييف، نجارة وأكتر. تختار الخدمة، تحدد الميعاد والعنوان، والفني يوصلك — بأسعار معلنة قبل الحجز ومتابعة لكل طلب.</p>
+      <div class="hero-actions">
+        <a class="btn btn-white btn-lg" href="#services">اطلب صنايعي دلوقتي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost-hero btn-lg" href="#how">إزاي بنشتغل</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>٨</b><span>خدمات أساسية</span></div>
+        <div class="hero-stat"><b>٢٧</b><span>محافظة</span></div>
+        <div class="hero-stat"><b>٤</b><span>خطوات للحجز</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-figure">
+        <span class="glow" aria-hidden="true"></span>
+        <svg class="art" viewBox="0 0 320 320" aria-hidden="true">
+          <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>
+          <circle cx="160" cy="160" r="104" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1.5" stroke-dasharray="2 8"/>
+          <g fill="none" stroke="rgba(255,255,255,.9)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M74 152 160 76l86 76"/>
+            <path d="M98 142v92h124v-92"/>
+          </g>
+          <g transform="translate(112 132) scale(4.0)" opacity=".96">
+            <path fill="#F97316" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </g>
+          <g fill="#FFB27A">
+            <circle cx="236" cy="88" r="4"/>
+            <circle cx="84" cy="96" r="3"/>
+            <circle cx="248" cy="196" r="3"/>
+            <circle cx="70" cy="206" r="4"/>
+          </g>
+        </svg>
+        <span class="hero-tag">صنايعي موثوق · لباب بيتك</span>
+      </div>
+      <span class="hero-chip top"><svg aria-hidden="true"><use href="#i-shield"/></svg> فني متحقق</span>
+      <span class="hero-chip bottom"><svg aria-hidden="true"><use href="#i-clock"/></svg> ميعاد تحترمه</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ services ============ -->
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-head split">
+      <div>
+        <span class="eyebrow">الخدمات</span>
+        <h2 class="h2">إيه اللي محتاجه النهاردة؟</h2>
+        <p class="lead">اختار القسم اللي يخصك، شوف الخدمات والأسعار، وحدد الميعاد اللي يناسبك.</p>
+      </div>
+      <a class="btn btn-sm" href="#how">شوف إزاي بتحجز</a>
+    </div>
+
+    <div class="crafts">
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-wrench"/></svg></span>
+        <b>سباكة</b><span>تسليك مواسير، تركيب سخان، إصلاح تسريبات</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-bolt"/></svg></span>
+        <b>كهرباء</b><span>أعطال، لوحات، تركيب إضاءة ومفاتيح</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-snow"/></svg></span>
+        <b>تكييف وتبريد</b><span>تركيب، صيانة، تنظيف وحدات</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-saw"/></svg></span>
+        <b>نجارة</b><span>أبواب، مطابخ، إصلاحات خشب</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-roller"/></svg></span>
+        <b>نقاشة ودهانات</b><span>دهان حوائط، معجون، ورق حائط</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-frame"/></svg></span>
+        <b>ألومنيوم</b><span>شبابيك، بلكونات، سلك وقطاعات</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-trowel"/></svg></span>
+        <b>محارة وترميم</b><span>محارة، سيراميك، ترميم حوائط</span>
+      </article>
+      <article class="craft">
+        <span class="craft-ico"><svg aria-hidden="true"><use href="#i-broom"/></svg></span>
+        <b>تنظيف</b><span>شقق، سجاد، خزانات ومجالس</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ how it works ============ -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">الخطوات</span>
+      <h2 class="h2">إزاي بتحجز صنايعي؟</h2>
+      <p class="lead">أربع خطوات بسيطة من الموبايل، من غير مكالمات ولا لف ودوران.</p>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <span class="step-n">١</span>
+        <div class="step-body"><b>اختار الخدمة</b><p>حدد القسم اللي محتاجه واقرأ الخدمات والأسعار المعلنة.</p></div>
+      </article>
+      <article class="step">
+        <span class="step-n">٢</span>
+        <div class="step-body"><b>حدد الميعاد والعنوان</b><p>اختار اليوم والوقت المناسب، واحفظ عنوانك مرة واحدة.</p></div>
+      </article>
+      <article class="step">
+        <span class="step-n">٣</span>
+        <div class="step-body"><b>الفني يوصلك</b><p>بيوصلك في الميعاد، وبيتأكد من الشغل معاك قبل ما يبدأ.</p></div>
+      </article>
+      <article class="step">
+        <span class="step-n">٤</span>
+        <div class="step-body"><b>قيّم الشغل</b><p>بعد ما يخلص، تقييمك بيساعد باقي العملاء يختاروا صح.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ technicians (demo) ============ -->
+<section class="section" id="pros">
+  <div class="container">
+    <div class="section-head split">
+      <div>
+        <span class="eyebrow">الفنيين</span>
+        <h2 class="h2">الفنيين على المنصة</h2>
+        <p class="lead">ده الشكل اللي هيظهر للعميل لما الفنيين الحقيقيين يسجلوا على المنصة. الأسماء والأرقام هنا أمثلة توضيحية.</p>
+      </div>
+      <span class="btn btn-sm" style="pointer-events:none">بيانات توضيحية</span>
+    </div>
+
+    <div class="pros">
+      <article class="pro">
+        <div class="pro-top">
+          <div class="pro-avatar">م<span class="badge-craft"><svg aria-hidden="true"><use href="#i-wrench"/></svg></span></div>
+          <div>
+            <div class="pro-name">عم محمد سيد</div>
+            <div class="pro-craft">سباكة · الشرقية</div>
+          </div>
+          <span class="pro-rate"><svg aria-hidden="true"><use href="#i-star"/></svg> ٤.٩</span>
+        </div>
+        <div class="pro-tags"><span class="tag">تسليك مواسير</span><span class="tag">سخانات</span><span class="tag">تسريبات</span></div>
+        <div class="pro-foot">
+          <span class="avail">متاح النهاردة</span>
+          <a class="btn btn-sm" href="#" data-demo="دي بيانات توضيحية — حجز الفنيين الحقيقيين جاي مع النسخة الكاملة.">شوف البروفايل</a>
+        </div>
+      </article>
+
+      <article class="pro">
+        <div class="pro-top">
+          <div class="pro-avatar">ك<span class="badge-craft"><svg aria-hidden="true"><use href="#i-bolt"/></svg></span></div>
+          <div>
+            <div class="pro-name">كريم فتحي</div>
+            <div class="pro-craft">كهرباء · القاهرة</div>
+          </div>
+          <span class="pro-rate"><svg aria-hidden="true"><use href="#i-star"/></svg> ٤.٨</span>
+        </div>
+        <div class="pro-tags"><span class="tag">لوحات كهرباء</span><span class="tag">إضاءة</span><span class="tag">أعطال</span></div>
+        <div class="pro-foot">
+          <span class="avail">متاح النهاردة</span>
+          <a class="btn btn-sm" href="#" data-demo="دي بيانات توضيحية — حجز الفنيين الحقيقيين جاي مع النسخة الكاملة.">شوف البروفايل</a>
+        </div>
+      </article>
+
+      <article class="pro">
+        <div class="pro-top">
+          <div class="pro-avatar">أ<span class="badge-craft"><svg aria-hidden="true"><use href="#i-snow"/></svg></span></div>
+          <div>
+            <div class="pro-name">أحمد سليم</div>
+            <div class="pro-craft">تكييف وتبريد · الجيزة</div>
+          </div>
+          <span class="pro-rate"><svg aria-hidden="true"><use href="#i-star"/></svg> ٥.٠</span>
+        </div>
+        <div class="pro-tags"><span class="tag">تركيب تكييف</span><span class="tag">صيانة</span><span class="tag">تنظيف</span></div>
+        <div class="pro-foot">
+          <span class="avail">متاح بكرة</span>
+          <a class="btn btn-sm" href="#" data-demo="دي بيانات توضيحية — حجز الفنيين الحقيقيين جاي مع النسخة الكاملة.">شوف البروفايل</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ why ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">ليه إحنا</span>
+      <h2 class="h2">ليه تطلب من المصلحتي؟</h2>
+      <p class="lead">الشغل منظم من أول الطلب لحد ما تتأكد إن المشكلة اتحلت.</p>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <span class="feature-ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span>
+        <b>سعر معلن قبل الحجز</b>
+        <p>بتشوف سعر الخدمة قبل ما تأكد الطلب، من غير مفاجآت بعد الشغل.</p>
+      </article>
+      <article class="feature">
+        <span class="feature-ico"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <b>فنيين متحققين</b>
+        <p>كل فني بيتوثق قبل ما يظهر على المنصة، وتقييمات العملاء بتفضل معاه.</p>
+      </article>
+      <article class="feature">
+        <span class="feature-ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+        <b>مواعيد منظمة</b>
+        <p>تختار الوقت اللي يناسبك، وتتابع حالة الطلب من صفحة طلباتك.</p>
+      </article>
+      <article class="feature">
+        <span class="feature-ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span>
+        <b>دعم ومتابعة</b>
+        <p>لو حصل أي مشكلة في الطلب، الدعم بيتابع معاك لحد ما تتقفل.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ demo notice ============ -->
+<section class="section">
+  <div class="container">
+    <div class="demo-card">
+      <div>
+        <div class="demo-head">
+          <span class="demo-ico"><svg aria-hidden="true"><use href="#i-info"/></svg></span>
+          <div>
+            <b>إيه اللي بتشوفه دلوقتي؟</b>
+            <span>نسخة عرض (Demo) من منصة المصلحتي</span>
+          </div>
+        </div>
+        <p class="lead" style="margin-top:12px;font-size:13px">الصفحة دي معمولة إن العميل يشوف شكل الفكرة والخدمة قبل الإطلاق. الشكل والتصميم والتجربة هم المنتج الحقيقي، والبيانات اللي فوق أمثلة بتوضح الشكل النهائي.</p>
+      </div>
+      <ul class="demo-list">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg> أسماء الفنيين والتقييمات المعروضة أمثلة توضيحية، مش فنيين حقيقيين.</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg> مفيش أي مدفوعات على الموقع، ولا طلب تحويل فلوس على أي رقم.</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg> التسجيل والحجز بيشتغلوا فعليًا لما الفنيين الحقيقيين ينضموا للمنصة.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ faq ============ -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">أسئلة شائعة</span>
+      <h2 class="h2">أسئلة بتتكرر</h2>
+      <p class="lead">أكتر حاجات العملاء بتسأل عنها قبل أول طلب.</p>
+    </div>
+    <div class="faq">
+      <details class="qa">
+        <summary>المصلحتي إيه بالظبط؟ <span class="pm"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></summary>
+        <div class="a">منصة خدمات منزلية بتوصل العميل بفني متحقق في السباكة والكهرباء والتكييف والنجارة وغيرها، مع سعر معلن وميعاد محدد ومتابعة للطلب من الموبايل.</div>
+      </details>
+      <details class="qa">
+        <summary>إزاي أحجز صنايعي؟ <span class="pm"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></summary>
+        <div class="a">بتختار الخدمة، بعدها الفني والخدمة اللي محتاجها، وتحدد الميعاد والعنوان، وتأكد الطلب. الطلب بيظهر في صفحة «طلباتي» وحالته بتتحدث مع الفني.</div>
+      </details>
+      <details class="qa">
+        <summary>السعر بيتحدد إمتى؟ <span class="pm"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></summary>
+        <div class="a">سعر الخدمة بيبان قبل تأكيد الطلب، وأي شغل زيادة بيتفق عليه معاك قبل ما يبدأ — مش بعد ما يخلص.</div>
+      </details>
+      <details class="qa">
+        <summary>أنا فني وعايز أنضم، أعمل إيه؟ <span class="pm"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></summary>
+        <div class="a">التسجيل للفنيين بيتم بمراجعة البيانات والشغل السابق قبل الظهور على المنصة. في النسخة الكاملة بيبقى فيه صفحة تقديم للفنيين، ودي مش متاحة في نسخة العرض.</div>
+      </details>
+      <details class="qa">
+        <summary>الموقع ده بيطلب فلوس؟ <span class="pm"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></summary>
+        <div class="a">لأ. الصفحة دي نسخة عرض للتصميم والتجربة، ومفيش أي مدفوعات أو تحويلات على أي رقم. الدفع بيتفعّل في النسخة الكاملة اللي بتشتغل بفنيين حقيقيين.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ cta ============ -->
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2 class="h2">عايز تشوف شكل الطلب من جوّه؟</h2>
+        <p>دي نسخة عرض بتوضح تجربة العميل كاملة. لو حابب، بنجهزلك النسخة الكاملة ببيانات فنيينك الحقيقيين.</p>
+      </div>
+      <a class="btn btn-white btn-lg" href="#services">شوف الخدمات <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ footer ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <img class="lockup" src="assets/img/lockup-dark.png" alt="المصلحتي" width="146" height="46">
+        </a>
+        <p>منصة خدمات منزلية بتوصل العميل بفني متحقق: سباكة، كهرباء، تكييف، نجارة وأكتر — بسعر معلن وميعاد محدد.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <b>المنصة</b>
+          <a href="#services">الخدمات</a>
+          <a href="#how">إزاي بنشتغل</a>
+          <a href="#pros">الفنيين</a>
+        </div>
+        <div class="footer-col">
+          <b>للفنيين</b>
+          <a href="#" data-demo="التقديم للفنيين جاي مع النسخة الكاملة.">انضم كفني</a>
+          <a href="#faq">شروط الانضمام</a>
+        </div>
+        <div class="footer-col">
+          <b>المساعدة</b>
+          <a href="#faq">أسئلة شائعة</a>
+          <a href="#" data-demo="الدعم بيتفتح في النسخة الكاملة.">تواصل مع الدعم</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© ٢٠٢٦ المصلحتي — كل الحقوق محفوظة.</span>
+      <span class="footer-badge"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> نسخة عرض توضيحية — مفيش مدفوعات</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ mobile action bar ============ -->
+<div class="action-bar">
+  <div class="ab-note">نسخة عرض<br>توضيحية</div>
+  <a class="btn btn-primary" href="#services">اطلب صنايعي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</div>
+
+<!-- ============ toast ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg aria-hidden="true"><use href="#i-info"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- theme ---------- */
+  var root = document.documentElement;
+  var toggle = document.getElementById('themeToggle');
+  var STORAGE_KEY = 'moslehathy.theme';
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    toggle.setAttribute('aria-checked', dark ? 'true' : 'false');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0B1220' : '#0F172A');
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+  toggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+  });
+
+  /* ---------- sticky header shadow ---------- */
+  var header = document.querySelector('.site-header');
+  function onScroll() {
+    header.classList.toggle('is-stuck', window.scrollY > 4);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- demo toast ---------- */
+  var toast = document.getElementById('toast');
+  var toastText = document.getElementById('toastText');
+  var toastTimer = null;
+
+  function showToast(message) {
+    toastText.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3200);
+  }
+
+  document.addEventListener('click', function (event) {
+    var el = event.target.closest('[data-demo]');
+    if (!el) return;
+    event.preventDefault();
+    showToast(el.getAttribute('data-demo'));
+  });
+
+  /* ---------- accordion: one open at a time ---------- */
+  var items = document.querySelectorAll('.qa');
+  Array.prototype.forEach.call(items, function (item) {
+    item.addEventListener('toggle', function () {
+      if (!item.open) return;
+      Array.prototype.forEach.call(items, function (other) {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
