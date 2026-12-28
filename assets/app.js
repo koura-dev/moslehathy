@@ -188,7 +188,10 @@
   function initials(name) {
     return String(name || '؟').trim().charAt(0) || '؟';
   }
-  function arNum(n) { return Number(n).toLocaleString('ar-EG'); }
+  function arNum(n) {
+    var s = String(n);
+    return s.replace(/\./g, '\u066B').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
 
   /* ---------------------------------------------------------------- auth */
   function requireAuth(next) {
@@ -327,22 +330,32 @@
   }
 
   /* --------------------------------------------------------------- chrome */
+  var NAV = [
+    { href: 'index.html', label: 'الرئيسية', key: 'home' },
+    { href: 'pros.html', label: 'الفنيين', key: 'pros' },
+    { href: 'orders.html', label: 'طلباتي', key: 'orders' },
+    { href: 'profile.html', label: 'حسابي', key: 'profile' }
+  ];
+  function currentKey() {
+    var page = (document.body.getAttribute('data-page') || '').replace('.html', '');
+    if (page === 'index' || page === 'home') return 'home';
+    if (page === 'pro' || page === 'booking') return 'pros';
+    return page;
+  }
   function header() {
     var host = $('#app-header');
     if (!host) return;
-    var u = currentUser();
+    var u = currentUser(), active = currentKey();
+    var links = NAV.map(function (n) {
+      return '<a href="' + n.href + '"' + (n.key === active ? ' class="active" aria-current="page"' : '') + '>' + n.label + '</a>';
+    }).join('');
     host.innerHTML =
       '<header class="site-header" id="top"><div class="header-inner">' +
         '<a class="brand" href="index.html" aria-label="المصلحتي — الرئيسية">' +
           '<img class="lockup lockup-light" src="assets/img/lockup-light.png" alt="المصلحتي — خدمات منزلية" width="133" height="42" decoding="async" fetchpriority="high">' +
           '<img class="lockup lockup-dark" src="assets/img/lockup-dark.png" alt="المصلحتي — خدمات منزلية" width="133" height="42" decoding="async" loading="lazy">' +
         '</a>' +
-        '<nav class="nav-links" aria-label="التنقل الرئيسي">' +
-          '<a href="index.html">الرئيسية</a>' +
-          '<a href="pros.html">الفنيين</a>' +
-          '<a href="orders.html">طلباتي</a>' +
-          '<a href="profile.html">حسابي</a>' +
-        '</nav>' +
+        '<nav class="nav-links" aria-label="التنقل الرئيسي">' + links + '</nav>' +
         '<div class="header-actions">' +
           '<button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع الليلي">' +
             '<span class="tt-track"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></span>' +
@@ -350,17 +363,33 @@
             '<span class="tt-ico tt-ico-moon"><svg aria-hidden="true"><use href="#i-moon"/></svg></span></span>' +
           '</button>' +
           (u
-            ? '<a class="btn btn-sm btn-login" href="profile.html">' + escapeText(u.name.split(' ')[0]) + '</a>'
+            ? '<a class="btn btn-sm btn-login" href="profile.html">' + String(u.name).split(' ')[0] + '</a>'
             : '<a class="btn btn-sm btn-login" href="login.html">تسجيل الدخول</a>') +
           '<a class="btn btn-sm btn-primary btn-cta" href="pros.html">اطلب صنايعي</a>' +
+          '<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="القائمة">' +
+            '<span></span><span></span><span></span>' +
+          '</button>' +
         '</div>' +
+        '<nav class="menu-panel" id="menuPanel" hidden aria-label="قائمة الموبايل">' + links + '</nav>' +
       '</div></header>';
+
     var t = $('#themeToggle');
     if (t) t.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     });
+    var mb = $('#menuBtn'), panel = $('#menuPanel');
+    if (mb && panel) {
+      mb.addEventListener('click', function () {
+        var open = mb.getAttribute('aria-expanded') === 'true';
+        mb.setAttribute('aria-expanded', open ? 'false' : 'true');
+        panel.hidden = open;
+      });
+      panel.addEventListener('click', function (e) {
+        if (e.target.closest('a')) { mb.setAttribute('aria-expanded', 'false'); panel.hidden = true; }
+      });
+    }
     var h = $('.site-header');
     function stuck() { if (h) h.classList.toggle('is-stuck', window.scrollY > 4); }
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
@@ -385,11 +414,11 @@
         '</div>' +
         '<div class="footer-bottom">' +
           '<span>© 2026 المصلحتي — كل الحقوق محفوظة</span>' +
-          '<span class="footer-badge"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> نسخة عرض توضيحية — مفيش مدفوعات</span>' +
+          '<span class="footer-badge"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> نسخة معاينة</span>' +
         '</div>' +
       '</div></footer>' +
-      '<div class="action-bar"><div class="ab-note">اختار<br>الخدمة</div>' +
-        '<a class="btn btn-primary" href="pros.html">اطلب صنايعي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>';
+      '<a class="fab" href="pros.html" aria-label="اطلب صنايعي">' +
+        '<svg aria-hidden="true"><use href="#i-wrench"/></svg><span>اطلب صنايعي</span></a>';
   }
 
   /* ------------------------------------------------------------ validation */

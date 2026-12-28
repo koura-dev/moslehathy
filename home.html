@@ -11,8 +11,10 @@
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script src="assets/config.js"></script>
 </head>
-<body>
+<body data-page="home">
 
 <!-- ============ icon sprite ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -96,36 +98,7 @@
 </svg>
 
 <!-- ============ header ============ -->
-<header class="site-header" id="top">
-  <div class="header-inner">
-    <a class="brand" href="#top" aria-label="المصلحتي — الرئيسية">
-      <img class="lockup lockup-light" src="assets/img/lockup-light.png" alt="المصلحتي — خدمات منزلية" width="133" height="42">
-      <img class="lockup lockup-dark" src="assets/img/lockup-dark.png" alt="المصلحتي — خدمات منزلية" width="133" height="42">
-    </a>
-
-    <nav class="nav-links" aria-label="التنقل الرئيسي">
-      <a href="#services">الخدمات</a>
-      <a href="#how">إزاي بنشتغل</a>
-      <a href="pros.html">الفنيين</a>
-      <a href="#faq">أسئلة شائعة</a>
-    </nav>
-
-    <div class="header-actions">
-      <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع الليلي">
-        <span class="tt-track">
-          <svg aria-hidden="true"><use href="#i-sun"/></svg>
-          <svg aria-hidden="true"><use href="#i-moon"/></svg>
-        </span>
-        <span class="tt-knob">
-          <span class="tt-ico tt-ico-sun"><svg aria-hidden="true"><use href="#i-sun"/></svg></span>
-          <span class="tt-ico tt-ico-moon"><svg aria-hidden="true"><use href="#i-moon"/></svg></span>
-        </span>
-      </button>
-      <a class="btn btn-sm btn-login" href="login.html">تسجيل الدخول</a>
-      <a class="btn btn-sm btn-primary btn-cta" href="pros.html">اطلب صنايعي</a>
-    </div>
-  </div>
-</header>
+<div id="app-header"></div>
 
 <!-- ============ hero ============ -->
 <section class="hero">
@@ -398,46 +371,10 @@
 </section>
 
 <!-- ============ footer ============ -->
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <a class="brand" href="#top">
-          <img class="lockup" src="assets/img/lockup-dark.png" alt="المصلحتي" width="146" height="46">
-        </a>
-        <p>منصة خدمات منزلية بتوصل العميل بفني متحقق: سباكة، كهرباء، تكييف، نجارة وأكتر — بسعر معلن وميعاد محدد.</p>
-      </div>
-      <div class="footer-cols">
-        <div class="footer-col">
-          <b>المنصة</b>
-          <a href="#services">الخدمات</a>
-          <a href="#how">إزاي بنشتغل</a>
-          <a href="pros.html">الفنيين</a>
-        </div>
-        <div class="footer-col">
-          <b>للفنيين</b>
-          <a href="signup.html">انضم كفني</a>
-          <a href="#faq">شروط الانضمام</a>
-        </div>
-        <div class="footer-col">
-          <b>المساعدة</b>
-          <a href="#faq">أسئلة شائعة</a>
-          <a href="mailto:support@elmoslehathy.com">تواصل مع الدعم</a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© ٢٠٢٦ المصلحتي — كل الحقوق محفوظة.</span>
-      <span class="footer-badge"><svg width="13" height="13" aria-hidden="true"><use href="#i-info"/></svg> نسخة معاينة</span>
-    </div>
-  </div>
-</footer>
+<div id="app-footer"></div>
 
 <!-- ============ mobile action bar ============ -->
-<div class="action-bar">
-  <div class="ab-note">اختار<br>الخدمة</div>
-  <a class="btn btn-primary" href="pros.html">اطلب صنايعي <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-</div>
+
 
 <!-- ============ toast ============ -->
 <div class="toast" id="toast" role="status" aria-live="polite">
@@ -447,63 +384,15 @@
 
 <script>
 (function () {
-  'use strict';
-
-  /* ---------- theme ---------- */
-  var root = document.documentElement;
-  var toggle = document.getElementById('themeToggle');
-  var STORAGE_KEY = 'moslehathy.theme';
-
-  function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    var dark = theme === 'dark';
-    toggle.setAttribute('aria-checked', dark ? 'true' : 'false');
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0B1220' : '#0F172A');
-  }
-
-  var saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
-
-  toggle.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
-  });
-
-  /* ---------- sticky header shadow ---------- */
-  var header = document.querySelector('.site-header');
-  function onScroll() {
-    header.classList.toggle('is-stuck', window.scrollY > 4);
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  /* ---------- demo toast ---------- */
-  var toast = document.getElementById('toast');
-  var toastText = document.getElementById('toastText');
-  var toastTimer = null;
-
-  function showToast(message) {
-    toastText.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3200);
-  }
-
-  /* ---------- accordion: one open at a time ---------- */
   var items = document.querySelectorAll('.qa');
   Array.prototype.forEach.call(items, function (item) {
     item.addEventListener('toggle', function () {
       if (!item.open) return;
-      Array.prototype.forEach.call(items, function (other) {
-        if (other !== item) other.open = false;
-      });
+      Array.prototype.forEach.call(items, function (other) { if (other !== item) other.open = false; });
     });
   });
 })();
 </script>
+<script src="assets/app.js"></script>
 </body>
 </html>
